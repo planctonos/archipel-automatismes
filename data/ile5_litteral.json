@@ -1,0 +1,182 @@
+{
+  "id": "ile_litteral",
+  "title": "Calcul littéral",
+  "description": "Maîtrise les conventions d'écriture, la substitution, la réduction, la distributivité, la factorisation et les identités remarquables.",
+  "defaultRules": {
+    "streakToLevelUp": 3,
+    "errorsToLevelDown": 2,
+    "hintAfterError": 1
+  },
+  "diagnostic": {
+    "pivotNodeId": "lit_dist_simple",
+    "cascadeOnPass": ["lit_conv", "lit_subst", "lit_reduire_add", "lit_reduire_prod"],
+    "fallbackOnFail": ["lit_conv", "lit_reduire_add", "lit_subst"]
+  },
+  "nodes": [
+    {
+      "id": "lit_conv",
+      "shortTitle": "Conventions",
+      "title": "Conventions & écriture simplifiée",
+      "description": "Supprimer le signe ×, ordonner les termes et distinguer 2x de x².",
+      "position": { "row": 1, "col": 1 },
+      "prerequisites": [],
+      "levels": [
+        { "level": 1, "label": "Simplifier a × x et 1 × x" },
+        { "level": 2, "label": "Carrés et cubes : x × x, a × x × x" },
+        { "level": 3, "label": "Distinguer 2x et x², et expressions mixtes" }
+      ]
+    },
+    {
+      "id": "lit_subst",
+      "shortTitle": "Substituer",
+      "title": "Substituer / évaluer une expression",
+      "description": "Calculer la valeur d'une expression littérale pour une valeur donnée de x.",
+      "position": { "row": 1, "col": 2 },
+      "prerequisites": [],
+      "levels": [
+        { "level": 1, "label": "Expression affine (x positif)" },
+        { "level": 2, "label": "Expression affine (x négatif)" },
+        { "level": 3, "label": "Avec x² (piège (-x)² vs -x²)" },
+        { "level": 4, "label": "Synthèse : polynômes du 2nd degré" }
+      ]
+    },
+    {
+      "id": "lit_reduire_add",
+      "shortTitle": "Réduire (+ / -)",
+      "title": "Réduire une somme algébrique",
+      "description": "Regrouper les termes de même nature (x², x et constantes).",
+      "position": { "row": 1, "col": 3 },
+      "prerequisites": [],
+      "levels": [
+        { "level": 1, "label": "Termes en x uniquement (positifs)" },
+        { "level": 2, "label": "Termes en x et constantes (relatifs)" },
+        { "level": 3, "label": "Termes en x², x et constantes" }
+      ]
+    },
+    {
+      "id": "lit_reduire_prod",
+      "shortTitle": "Réduire (×)",
+      "title": "Réduire un produit",
+      "description": "Multiplier des monômes entre eux et calculer le carré d'un produit.",
+      "position": { "row": 2, "col": 1 },
+      "prerequisites": ["lit_conv"],
+      "levels": [
+        { "level": 1, "label": "Produits simples (ex : 3x × 4)" },
+        { "level": 2, "label": "Avec signes et x × x (ex : -2x × 5x)" },
+        { "level": 3, "label": "Carrés de produits (ex : (3x)²)" }
+      ]
+    },
+    {
+      "id": "lit_paren",
+      "shortTitle": "Parenthèses",
+      "title": "Supprimer des parenthèses",
+      "description": "Retirer des parenthèses précédées d'un + ou d'un - puis réduire.",
+      "position": { "row": 2, "col": 2 },
+      "prerequisites": ["lit_reduire_add"],
+      "levels": [
+        { "level": 1, "label": "Précédées d'un +" },
+        { "level": 2, "label": "Précédées d'un -" },
+        { "level": 3, "label": "Suppression et réduction combinées" }
+      ]
+    },
+    {
+      "id": "lit_dist_simple",
+      "shortTitle": "Simple dist.",
+      "title": "Simple distributivité",
+      "description": "Développer et réduire k(a + b) et k(a - b).",
+      "position": { "row": 2, "col": 3 },
+      "prerequisites": ["lit_reduire_add", "lit_reduire_prod"],
+      "levels": [
+        { "level": 1, "label": "k positif : k(ax + b)" },
+        { "level": 2, "label": "k négatif : -k(ax + b)" },
+        { "level": 3, "label": "Facteur en x : x(ax + b)" },
+        { "level": 4, "label": "Développer puis réduire avec un terme ajouté" }
+      ]
+    },
+    {
+      "id": "lit_dist_double",
+      "shortTitle": "Double dist.",
+      "title": "Double distributivité",
+      "description": "Développer et réduire (a + b)(c + d).",
+      "position": { "row": 3, "col": 1 },
+      "prerequisites": ["lit_dist_simple"],
+      "levels": [
+        { "level": 1, "label": "(x + a)(x + b) positifs" },
+        { "level": 2, "label": "(x + a)(x - b) relatifs" },
+        { "level": 3, "label": "(ax + b)(cx + d) cas général" }
+      ]
+    },
+    {
+      "id": "lit_fact_comm",
+      "shortTitle": "Factoriser",
+      "title": "Factoriser avec un facteur commun",
+      "description": "Identifier et mettre en évidence un facteur commun numérique, littéral ou entre parenthèses.",
+      "position": { "row": 3, "col": 2 },
+      "prerequisites": ["lit_dist_simple"],
+      "levels": [
+        { "level": 1, "label": "Facteur numérique (ex : 6x + 9)" },
+        { "level": 2, "label": "Facteur littéral x (ex : x² + 3x)" },
+        { "level": 3, "label": "Facteur composé (ex : 4x² - 6x)" },
+        { "level": 4, "label": "Facteur commun entre parenthèses" }
+      ]
+    },
+    {
+      "id": "lit_id_rem_dev",
+      "shortTitle": "IR : développer",
+      "title": "Identités remarquables (développer)",
+      "description": "Appliquer (a + b)², (a - b)² et (a - b)(a + b).",
+      "position": { "row": 3, "col": 3 },
+      "prerequisites": ["lit_dist_double"],
+      "levels": [
+        { "level": 1, "label": "(x + a)² et (x - a)²" },
+        { "level": 2, "label": "(x - a)(x + a)" },
+        { "level": 3, "label": "Avec coefficient : (ax ± b)² et (ax - b)(ax + b)" }
+      ]
+    },
+    {
+      "id": "lit_id_rem_fact",
+      "shortTitle": "IR : factoriser",
+      "title": "Identités remarquables (factoriser)",
+      "description": "Factoriser a² - b² et reconnaître les carrés parfaits.",
+      "position": { "row": 4, "col": 1 },
+      "prerequisites": ["lit_fact_comm", "lit_id_rem_dev"],
+      "levels": [
+        { "level": 1, "label": "x² - a² simple" },
+        { "level": 2, "label": "a²x² - b²" },
+        { "level": 3, "label": "Carrés parfaits : x² ± 2ax + a²" }
+      ]
+    },
+    {
+      "id": "lit_expr_progr",
+      "shortTitle": "Programmes",
+      "title": "Traduire un programme ou un énoncé",
+      "description": "Modéliser un programme de calcul par une expression littérale.",
+      "position": { "row": 4, "col": 2 },
+      "prerequisites": ["lit_paren", "lit_dist_simple"],
+      "levels": [
+        { "level": 1, "label": "Programme à 2 étapes" },
+        { "level": 2, "label": "Programme à 3 étapes (avec parenthèses)" },
+        { "level": 3, "label": "Écrire et réduire l'expression finale" }
+      ]
+    },
+    {
+      "id": "lit_boss",
+      "shortTitle": "👑 Boss Littéral",
+      "title": "Boss : Synthèse du Calcul littéral",
+      "description": "Défi exhaustif (sac de tirage) : conventions, substitution, réduction, distributivité, factorisation, identités remarquables et programmes.",
+      "isBoss": true,
+      "position": { "row": 5, "col": 1 },
+      "prerequisites": ["lit_id_rem_fact", "lit_expr_progr"],
+      "rules": {
+        "streakToLevelUp": 5,
+        "errorsToLevelDown": 2,
+        "hintAfterError": 1
+      },
+      "levels": [
+        { "level": 1, "label": "Conventions, substitution & réduction" },
+        { "level": 2, "label": "Parenthèses, distributivité & factorisation" },
+        { "level": 3, "label": "Défi Boss complet (avec IR)" }
+      ]
+    }
+  ]
+}

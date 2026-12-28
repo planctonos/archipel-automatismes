@@ -1,0 +1,602 @@
+{
+  "islandId": "ile_1",
+  "title": "Calcul numérique & Signes",
+  "description": "Le socle indispensable : calcul mental, tables et astuces multiplicatives, décimaux, ordres de grandeur, nombres relatifs, priorités opératoires et repérage sur la droite graduée.",
+  "color": "#3B82F6",
+  "order": 1,
+  "diagnostic": {
+    "pivotNodeId": "num_5",
+    "fallbackOnFail": ["num_4", "num_2"],
+    "cascadeOnPass": ["num_1a", "num_1b", "num_2", "num_3", "num_4"]
+  },
+  "defaults": {
+    "sessionSize": 5,
+    "streakToMaster": 5,
+    "chronoThreshold": { "correct": 8, "total": 10 },
+    "hintAfterConsecutiveErrors": 2,
+    "subLevelRules": {
+      "streakToLevelUp": 3,
+      "errorsToLevelDown": 2,
+      "canLevelDown": true,
+      "minLevel": 1
+    }
+  },
+  "nodes": [
+    {
+      "id": "num_1a",
+      "title": "Calcul mental additif & soustractif",
+      "shortTitle": "Entiers (+ / -)",
+      "description": "Compléments, additions et soustractions d'entiers avec passages à la dizaine/centaine et stratégies de regroupement.",
+      "prerequisites": [],
+      "unlocks": ["num_1c", "num_2", "num_4"],
+      "responseType": "input",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Compléments & faits de base",
+          "examples": ["7 + ... = 10", "14 + 5", "19 - 6"],
+          "rules": { "streakToLevelUp": 5, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Compléments à 100 et 1 000",
+          "examples": ["35 + ... = 100", "640 + ... = 1 000"],
+          "rules": { "streakToLevelUp": 4 }
+        },
+        {
+          "level": 3,
+          "label": "Additions & soustractions avec retenue",
+          "examples": ["37 + 8", "64 - 9", "82 - 7"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 4,
+          "label": "Additions & soustractions à 2 chiffres",
+          "examples": ["45 + 23", "58 + 37", "82 - 35"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 5,
+          "label": "Stratégies de regroupement & astuces",
+          "examples": ["47 + 19", "63 - 29", "17 + 25 + 13"],
+          "rules": { "streakToLevelUp": 4 }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Décompose le deuxième nombre pour passer d'abord par la dizaine ou la centaine entière la plus proche.",
+      "position": { "row": 1, "col": 1 }
+    },
+    {
+      "id": "num_1b",
+      "title": "Tables & Multiplications particulières",
+      "shortTitle": "Tables + 5, 25, 125",
+      "description": "Tables de 2 à 10, doubles/moitiés usuels et stratégies multiplicatives (×5, ×25, ×125, ×9, ×11).",
+      "prerequisites": [],
+      "unlocks": ["num_1c", "num_3", "num_4"],
+      "responseType": "input",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Tables de 2, 3, 4, 5 et 10",
+          "examples": ["3 × 7", "4 × 8", "Double de 16"],
+          "rules": { "streakToLevelUp": 6, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Tables de 6, 7, 8 et 9",
+          "examples": ["7 × 8", "6 × 9", "Moitié de 74"],
+          "rules": { "streakToLevelUp": 8, "errorsToLevelDown": 2 }
+        },
+        {
+          "level": 3,
+          "label": "Multiplications par 5",
+          "examples": ["24 × 5", "38 × 5", "15 × 5"]
+        },
+        {
+          "level": 4,
+          "label": "Multiplications par 25",
+          "examples": ["12 × 25", "24 × 25", "36 × 25"]
+        },
+        {
+          "level": 5,
+          "label": "Multiplications par 125",
+          "examples": ["8 × 125", "16 × 125", "24 × 125"]
+        },
+        {
+          "level": 6,
+          "label": "Mélange & Astuces (×9, ×11)",
+          "examples": ["23 × 11", "14 × 9", "32 × 25"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2 }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Pour ×5, prends la moitié de ×10. Pour ×25, divise par 4 puis ×100. Pour ×125, divise par 8 puis ×1 000.",
+      "position": { "row": 1, "col": 2 }
+    },
+    {
+      "id": "num_droite_1",
+      "title": "Droite graduée : Entiers",
+      "shortTitle": "Droite (Niv. 1)",
+      "description": "Identifier le pas de graduation à partir de deux repères (y compris multiples de 3, 6, 7, 8), puis lire ou placer des entiers sur des fenêtres décalées.",
+      "prerequisites": [],
+      "unlocks": ["num_droite_2", "num_2"],
+      "responseType": "interactive_line",
+      "filRouge": { "name": "Droite des réels", "step": 1 },
+      "levels": [
+        {
+          "level": 1,
+          "label": "Entiers positifs (pas de 1)",
+          "examples": ["Repères 10 et 15 → lire ou placer 13"],
+          "rules": { "streakToLevelUp": 4, "errorsToLevelDown": 2, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Entiers relatifs (pas de 1, fenêtre négative/mixte)",
+          "examples": ["Repères -20 et -15 → lire ou placer -17"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 3,
+          "label": "Entiers relatifs (pas de 2 ou 5)",
+          "examples": ["Repères -20 et -10 (5 intervalles) → -14"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 4,
+          "label": "Grands entiers (pas de 10, 20 ou 50)",
+          "examples": ["Repères 100 et 200 (5 intervalles) → 160"],
+          "rules": { "streakToLevelUp": 4, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 5,
+          "label": "Pas de 3 ou 6 (sans 0 visible)",
+          "examples": ["Repères 12 et 27 (5 intervalles → pas de 3)"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 6,
+          "label": "Pas de 7 ou 8 (sans 0 visible)",
+          "examples": ["Repères -49 et -14 (5 intervalles → pas de 7)"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 7,
+          "label": "Pas non-trivial & grand écart (5 à 8 intervalles)",
+          "examples": ["Repères 14 et 56 (6 intervalles → pas de 7)"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 8,
+          "label": "Synthèse : Lire & placer (mélange)",
+          "examples": ["Lire -120 ou placer 42 (2 repères uniquement)"],
+          "rules": { "streakToLevelUp": 6, "errorsToLevelDown": 2, "canLevelDown": true }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 6,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Calcule l'écart entre les deux repères, puis divise par le nombre d'intervalles qui les séparent.",
+      "position": { "row": 1, "col": 3 }
+    },
+    {
+      "id": "num_1c",
+      "title": "Glissement de virgule (×/÷ 10, 100, 1 000…)",
+      "shortTitle": "Virgule (× / ÷)",
+      "description": "Multiplier et diviser par 10, 100, 1 000, 0,1, 0,01 et 0,001.",
+      "prerequisites": ["num_1a", "num_1b"],
+      "unlocks": ["num_1e", "num_1d"],
+      "responseType": "input",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Multiplications par 10 et 100",
+          "examples": ["4,5 × 10", "0,32 × 100"],
+          "rules": { "streakToLevelUp": 5, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Multiplications par 10, 100 et 1 000",
+          "examples": ["2,4 × 1 000", "0,7 × 100"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 3,
+          "label": "Divisions par 10, 100 et 1 000",
+          "examples": ["35 ÷ 10", "4,2 ÷ 100", "650 ÷ 1 000"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 4,
+          "label": "Multiplications par 0,1, 0,01 et 0,001",
+          "examples": ["48 × 0,1", "350 × 0,01", "6,2 × 0,1"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 5,
+          "label": "Divisions par 0,1, 0,01 et 0,001",
+          "examples": ["4,2 ÷ 0,1", "0,5 ÷ 0,01", "3 ÷ 0,001"],
+          "rules": { "streakToLevelUp": 4 }
+        },
+        {
+          "level": 6,
+          "label": "Opérations à trous (glissement de virgule)",
+          "examples": ["4,5 × ... = 450", "... ÷ 10 = 3,2", "12 × ... = 0,12"],
+          "rules": { "streakToLevelUp": 6 }
+        },
+        {
+          "level": 7,
+          "label": "Mix complet : Glissement & opérations à trous",
+          "examples": ["0,45 × 100", "12 ÷ 0,1", "3,4 × ... = 340"],
+          "rules": { "streakToLevelUp": 6 }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Demande-toi d'abord si le résultat doit devenir plus grand ou plus petit, puis décale la virgule du bon nombre de rangs.",
+      "position": { "row": 2, "col": 1 }
+    },
+    {
+      "id": "num_1e",
+      "title": "Décimaux : Addition & Soustraction",
+      "shortTitle": "Décimaux (+ / -)",
+      "description": "Compléments à 1 et à l'entier supérieur, additions et soustractions de nombres décimaux simples.",
+      "prerequisites": ["num_1c"],
+      "unlocks": ["num_1d"],
+      "responseType": "input",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Compléments à 1 (dixièmes)",
+          "examples": ["0,7 + ... = 1", "0,3 + ... = 1"],
+          "rules": { "streakToLevelUp": 4, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Compléments à 1 (centièmes) et à l'entier supérieur",
+          "examples": ["0,35 + ... = 1", "2,6 + ... = 3"],
+          "rules": { "streakToLevelUp": 4 }
+        },
+        {
+          "level": 3,
+          "label": "Additions de décimaux simples",
+          "examples": ["2,4 + 0,8", "1,35 + 0,4"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 4,
+          "label": "Soustractions d'un décimal",
+          "examples": ["1 - 0,35", "3,5 - 0,75"],
+          "rules": { "streakToLevelUp": 5 }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Aligne mentalement les unités avec les unités, les dixièmes avec les dixièmes et complète d'abord jusqu'à l'entier.",
+      "position": { "row": 2, "col": 2 }
+    },
+    {
+      "id": "num_2",
+      "title": "Relatifs : Addition & Soustraction",
+      "shortTitle": "Relatifs (+ / -)",
+      "description": "Additionner, soustraire des nombres relatifs et simplifier des sommes algébriques.",
+      "prerequisites": ["num_1a", "num_droite_1"],
+      "unlocks": ["num_3"],
+      "responseType": "input",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Sommes de deux nombres de même signe",
+          "examples": ["-7 - 5", "-4 + (-9)"],
+          "rules": { "streakToLevelUp": 4, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Sommes de deux nombres de signes contraires",
+          "examples": ["-7 + 12", "5 - 11", "-8 + 3"],
+          "rules": { "streakToLevelUp": 5 }
+        },
+        {
+          "level": 3,
+          "label": "Soustraction d'un nombre négatif",
+          "examples": ["3 - (-8)", "-6 - (-2)"],
+          "rules": { "streakToLevelUp": 4 }
+        },
+        {
+          "level": 4,
+          "label": "Sommes algébriques de 3 ou 4 termes",
+          "examples": ["-4 + 7 - 6 + 2", "-5 - (-3) - 4"],
+          "rules": { "streakToLevelUp": 4 }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Pense au signe comme un déplacement sur la droite graduée : soustraire un nombre négatif revient à ajouter son opposé.",
+      "position": { "row": 3, "col": 2 }
+    },
+    {
+      "id": "num_droite_2",
+      "title": "Ordre & Distance entre relatifs",
+      "shortTitle": "Ordre & Distance",
+      "description": "Comparer des entiers et des décimaux relatifs, puis calculer la distance entre deux points (y compris de signes contraires).",
+      "prerequisites": ["num_droite_1"],
+      "unlocks": ["num_3", "num_5"],
+      "responseType": "mixed",
+      "filRouge": { "name": "Droite des réels", "step": 2 },
+      "levels": [
+        {
+          "level": 1,
+          "label": "Comparer deux entiers relatifs",
+          "examples": ["-7 ? -3", "-12 ? 4"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Comparer deux décimaux relatifs",
+          "examples": ["-2,4 ? -2,15", "0,5 ? -1,2"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 3,
+          "label": "Distance entre deux nombres de même signe",
+          "examples": ["d(3 ; 9) = 6", "d(-8 ; -2) = 6"],
+          "rules": { "streakToLevelUp": 4, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 4,
+          "label": "Distance entre un négatif et un positif",
+          "examples": ["d(-4 ; 7) = 11", "d(5 ; -3) = 8"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 5,
+          "label": "Synthèse : Ordre & Distance (entiers et décimaux)",
+          "examples": ["d(-2,5 ; 4) = 6,5", "-3,2 ? -3,08"],
+          "rules": { "streakToLevelUp": 6, "errorsToLevelDown": 2, "canLevelDown": true }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 6,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Visualise les deux nombres sur la droite graduée : le plus petit est toujours à gauche, et la distance est l'écart total (qui passe par 0 si les signes sont contraires).",
+      "position": { "row": 2, "col": 3 }
+    },
+    {
+      "id": "num_1d",
+      "title": "Ordres de grandeur",
+      "shortTitle": "Ordres de grandeur",
+      "description": "Estimer rapidement le résultat d'une addition, soustraction, multiplication (> 1 ou < 1) ou division.",
+      "prerequisites": ["num_1e"],
+      "unlocks": ["num_5"],
+      "responseType": "mcq",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Additions et soustractions (entiers & décimaux)",
+          "examples": ["398 + 612 ≈ 1 000", "19,9 - 4,05 ≈ 16"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Multiplications (entiers & décimaux > 1)",
+          "examples": ["49 × 21 ≈ 1 000", "3,9 × 48 ≈ 200"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 3,
+          "label": "Multiplications (< 1) et divisions estimées",
+          "examples": ["48 × 0,51 ≈ 24", "412 ÷ 19,8 ≈ 20", "30 ÷ 0,49 ≈ 60"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 4,
+          "label": "Synthèse : Tous les ordres de grandeur",
+          "examples": ["19,8 × 4,1", "63 ÷ 0,5", "402 + 295"],
+          "rules": { "streakToLevelUp": 6, "errorsToLevelDown": 2, "canLevelDown": true }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 6,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Arrondis les nombres pour simplifier le calcul, et vérifie si l'opération doit agrandir ou réduire le nombre de départ.",
+      "position": { "row": 3, "col": 1 }
+    },
+    {
+      "id": "num_4",
+      "title": "Priorités opératoires (Positifs)",
+      "shortTitle": "Priorités",
+      "description": "Maîtriser les priorités opératoires (multiplication/division avant addition/soustraction, parenthèses) et les enchaînements de calculs avec des relatifs.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Sans parenthèses (entiers positifs)",
+          "examples": ["3 + 4 × 5", "18 - 12 ÷ 3"],
+          "rules": { "streakToLevelUp": 4, "errorsToLevelDown": 2, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Avec parenthèses simples",
+          "examples": ["(3 + 4) × 5", "20 - (6 + 2) × 2"],
+          "rules": { "streakToLevelUp": 4, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 3,
+          "label": "Enchaînements avec relatifs",
+          "examples": ["-5 + 3 × (-4)", "(-6 + 2) × 3"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 4,
+          "label": "Priorité des carrés (et signe -)",
+          "examples": ["2 + 3 × 4²", "(-3)²", "-3²"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 5,
+          "label": "Enchaînements complets (relatifs, parenthèses & carrés)",
+          "examples": ["12 - 3 × (4 - 7)", "(-2)² - 4 × 3"],
+          "rules": { "streakToLevelUp": 6, "errorsToLevelDown": 2, "canLevelDown": true }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Repère d'abord les parenthèses, puis les multiplications et divisions avant de faire les additions et soustractions.",
+      "position": { "row": 3, "col": 3 }
+    },
+    {
+      "id": "num_3",
+      "title": "Relatifs : Multiplication & Division",
+      "shortTitle": "Relatifs (× / ÷)",
+      "description": "Appliquer la règle des signes sur des produits/quotients, des produits multiples et des puissances simples d'un négatif.",
+      "prerequisites": ["num_1b", "num_2"],
+      "unlocks": ["num_5"],
+      "externalUnlocks": ["ile_3:puiss_1"],
+      "responseType": "input",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Produits de deux relatifs",
+          "examples": ["(-4) × (-5)", "-3 × 7"],
+          "rules": { "streakToLevelUp": 5, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Quotients exacts de deux relatifs",
+          "examples": ["-21 ÷ 3", "(-24) ÷ (-6)"],
+          "rules": { "streakToLevelUp": 4 }
+        },
+        {
+          "level": 3,
+          "label": "Produits de 3 ou 4 facteurs",
+          "examples": ["(-2) × 3 × (-4)", "(-1) × (-2) × (-3) × 2"]
+        },
+        {
+          "level": 4,
+          "label": "Signe des puissances simples",
+          "examples": ["(-3)²", "-3²", "(-2)³"],
+          "rules": { "streakToLevelUp": 4 }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Traite le signe à part en comptant les facteurs négatifs : nombre pair donne +, nombre impair donne -.",
+      "position": { "row": 4, "col": 1 }
+    },
+	{
+      "id": "num_droite_dec",
+      "title": "Droite graduée : Décimaux",
+      "shortTitle": "Droite (Décimaux)",
+      "description": "Identifier le pas décimal à partir de deux repères, puis lire ou placer des nombres décimaux positifs ou relatifs.",
+      "prerequisites": ["num_droite_1", "num_1c"],
+      "unlocks": ["num_droite_2"],
+      "responseType": "interactive_line",
+      "filRouge": { "name": "Droite des réels", "step": 2 },
+      "levels": [
+        {
+          "level": 1,
+          "label": "Dixièmes positifs (pas de 0,1)",
+          "examples": ["Repères 1 et 2 (10 intervalles) → lire ou placer 1,4"],
+          "rules": { "streakToLevelUp": 4, "errorsToLevelDown": 2, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Dixièmes relatifs (pas de 0,1)",
+          "examples": ["Repères -2 et -1 → lire ou placer -1,7"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 3,
+          "label": "Décimaux simples (pas de 0,5 ou 0,25)",
+          "examples": ["Repères 1 et 2 (4 intervalles) → 1,75"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 4,
+          "label": "Pas de 0,2 (5 intervalles par unité)",
+          "examples": ["Repères 3 et 4 (5 intervalles) → 3,6"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 5,
+          "label": "Centièmes (pas de 0,01 ou 0,05)",
+          "examples": ["Repères 1,2 et 1,3 (10 intervalles) → 1,26"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 6,
+          "label": "Synthèse : Lire & placer (mélange)",
+          "examples": ["Lire -1,4 ou placer 2,25 (2 repères uniquement)"],
+          "rules": { "streakToLevelUp": 6, "errorsToLevelDown": 2, "canLevelDown": true }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 6,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Compte le nombre d'intervalles entre les deux repères pour trouver le pas décimal (0,1 ; 0,2 ; 0,25 ; 0,5 ou 0,01).",
+      "position": { "row": 4, "col": 3 }
+    },
+    {
+      "id": "num_5",
+      "title": "Enchaînements complets",
+      "shortTitle": "Boss : Enchaînements",
+      "description": "Défi final : un mélange de toutes les compétences de l'Île 1 (glissements, décimaux, droites graduées, relatifs et priorités).",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Synthèse : Calculs & Décimaux",
+          "examples": ["Glissement à trous, décimaux, ordres de grandeur"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": false }
+        },
+        {
+          "level": 2,
+          "label": "Synthèse : Relatifs, Droites & Priorités",
+          "examples": ["Droite entiers/décimaux, ordre, distance, priorités"],
+          "rules": { "streakToLevelUp": 5, "errorsToLevelDown": 2, "canLevelDown": true }
+        },
+        {
+          "level": 3,
+          "label": "Défi Boss : Toute l'Île 1",
+          "examples": ["Mélange aléatoire de tous les types de questions"],
+          "rules": { "streakToLevelUp": 8, "errorsToLevelDown": 2, "canLevelDown": true }
+        }
+      ],
+      "thresholds": {
+        "toInProgress": 2,
+        "toMasteredStreak": 5,
+        "toMasteredScore": { "correct": 8, "total": 10 }
+      },
+      "hint": "Avance une étape à la fois : repère l'opération prioritaire et réécris ton calcul intermédiaire au brouillon.",
+      "position": { "row": 5, "col": 2 }
+    }
+  ]
+}

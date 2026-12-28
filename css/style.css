@@ -1,0 +1,927 @@
+:root {
+  --bg: #eef4f8;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --locked: #cbd5e1;
+  --todo: #f59e0b;
+  --progress: #3b82f6;
+  --mastered: #10b981;
+  --expert: #eab308;
+  --danger: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 320px, #f8fafc 100%);
+  background-size: 22px 22px, 100% 100%;
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+}
+.feedback-expl {
+  margin-top: 0.45rem;
+  font-size: 0.95rem;
+  color: #1e293b;
+  font-weight: 400;
+}
+.feedback-actions {
+  margin-top: 0.75rem;
+}
+/* Thème optionnel par île (via data-island sur <body>) */
+
+/* === THÈME ÎLE 1 : Entiers & Décimaux (lagon / sable) === */
+body[data-island="ile1"] {
+  background-image:
+    radial-gradient(rgba(15, 118, 110, 0.10) 1px, transparent 1px),
+    linear-gradient(180deg, #bae6fd 0%, #f0fdfa 320px, #fefce8 100%);
+}
+body[data-island="ile1"] .quiz-card {
+  border-color: #99f6e4;
+  box-shadow: 0 12px 32px rgba(15, 118, 110, 0.14);
+}
+body[data-island="ile1"] .btn-primary {
+  background: #0f766e;
+}
+body[data-island="ile1"] .btn-primary:hover {
+  background: #0d9488;
+}
+
+body[data-island="ile1"] {
+  background-image:
+    linear-gradient(rgba(240, 253, 250, 0.78), rgba(248, 250, 252, 0.88)),
+    url("../assets/ile1_map.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Bandeau en-tête d'une île */
+.island-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.island-banner-info h2 {
+  margin-bottom: 0.25rem;
+}
+
+.island-banner-info p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.island-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* === THÈME ÎLE 3 : Puissances (volcan / violet) === */
+body[data-island="ile3"] {
+  background-image:
+    linear-gradient(rgba(245, 243, 255, 0.78), rgba(248, 250, 252, 0.88)),
+    url("../assets/ile3_map.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+body[data-island="ile3"] .quiz-card {
+  border-color: #c4b5fd;
+  box-shadow: 0 12px 32px rgba(109, 40, 217, 0.14);
+}
+body[data-island="ile3"] .btn-primary,
+body[data-island="ile3"] .island-tab.is-active {
+  background: #6d28d9;
+  border-color: #6d28d9;
+}
+body[data-island="ile3"] .btn-primary:hover {
+  background: #5b21b6;
+}
+
+/* =========================================================
+   THÈME ÎLE 4 : PROPORTIONS & ÉVOLUTIONS (Bois / Turquoise / Or)
+   ========================================================= */
+body[data-island="ile4"] {
+  /* Palette principale */
+  --accent: #0d7a8a;         /* Bleu-turquoise maritime (boutons, accents) */
+  --accent-hover: #0a5f6c;
+  --accent-soft: #d5f2f5;    /* Écume / lagon très clair */
+  --stone: #d8c3a5;          /* Bois clair des pontons / corde */
+  --stone-dark: #8c6643;     /* Bois ombré / coque */
+  --sage: #b56547;           /* Terre cuite / brique du dépôt */
+  --gold: #c28b2c;           /* Or laiton (dôme, balance, phare) */
+
+  /* Statuts des nœuds sur la carte */
+  --locked: #94a3b8;
+  --todo: #0e94a8;           /* Turquoise maritime vif */
+  --progress: #d97706;       /* Ambre / laiton chaud */
+  --mastered: #2e8b57;       /* Vert émeraude marin */
+  --expert: #b47814;         /* Or antique */
+
+  /* Fond d'écran */
+  background-color: #e4f2f4;
+  background-image:
+    linear-gradient(180deg, rgba(247, 251, 252, 0.72), rgba(228, 242, 244, 0.84)),
+    url('../assets/ile4_map.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Bandeau d'en-tête et titres */
+body[data-island="ile4"] header {
+  border-color: rgba(13, 122, 138, 0.25);
+  background: rgba(255, 252, 246, 0.9);
+  backdrop-filter: blur(6px);
+}
+
+body[data-island="ile4"] .island-banner,
+body[data-island="ile4"] .legend {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body[data-island="ile4"] h1,
+body[data-island="ile4"] h2 {
+  color: #124552;
+}
+
+/* Boutons principaux */
+body[data-island="ile4"] .btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent-hover);
+  color: #ffffff;
+}
+
+body[data-island="ile4"] .btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+/* =========================================================
+   THÈME ÎLE 5 : CALCUL LITTÉRAL (Vert sauge / Pierre / Turquoise)
+   ========================================================= */
+body[data-island="ile5"] {
+  /* Palette principale */
+  --accent: #0f766e;         /* Turquoise profond (boutons, accents) */
+  --accent-hover: #115e59;
+  --accent-soft: #ccfbf1;    /* Turquoise très clair */
+  --stone: #d6cbb5;          /* Pierre antique / calcaire */
+  --stone-dark: #8c7e65;     /* Pierre ombrée */
+  --sage: #5c7a52;           /* Vert sauge (herbe & terrasses) */
+  --gold: #b48a3e;           /* Pierre dorée / bronze */
+
+  /* Statuts des nœuds sur la carte */
+  --locked: #94a3b8;
+  --todo: #0d9488;           /* Turquoise vif */
+  --progress: #ca8a04;       /* Doré / ocre */
+  --mastered: #4d7c0f;       /* Vert sauge soutenu */
+  --expert: #b45309;         /* Bronze doré */
+
+  /* Fond d'écran */
+  background-color: #e6f2ef;
+  background-image:
+    linear-gradient(180deg, rgba(244, 249, 247, 0.78), rgba(230, 242, 239, 0.88)),
+    url('../assets/ile5_map.webp');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Bandeau d'en-tête et titres */
+body[data-island="ile5"] header {
+  border-color: rgba(15, 118, 110, 0.25);
+  background: rgba(255, 253, 248, 0.9);
+  backdrop-filter: blur(6px);
+}
+
+body[data-island="ile5"] .island-banner {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body[data-island="ile5"] h1,
+body[data-island="ile5"] h2 {
+  color: #134e4a;
+}
+
+/* Boutons principaux */
+body[data-island="ile5"] .btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent-hover);
+  color: #ffffff;
+}
+
+body[data-island="ile5"] .btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+/* Carte de quiz & barre de série */
+body[data-island="ile5"] .quiz-card {
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid rgba(140, 126, 101, 0.3);
+  box-shadow: 0 10px 28px rgba(19, 78, 74, 0.12);
+}
+
+body[data-island="ile5"] .streak-bar > div {
+  background: linear-gradient(90deg, var(--sage), var(--accent));
+}
+
+body[data-island="ile5"] .mode-badge {
+  background: var(--accent-soft);
+  color: #115e59;
+  border: 1px solid rgba(15, 118, 110, 0.25);
+}
+
+/* Badges des nœuds sur la carte */
+body[data-island="ile5"] .node-hotspot-badge {
+  background: rgba(255, 252, 245, 0.95);
+  border-color: var(--stone-dark);
+  color: #1f2937;
+}
+
+body[data-island="ile5"] .node-hotspot[data-boss="true"] .node-hotspot-badge {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: var(--gold);
+  color: #78350f;
+}
+
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(8px);
+  padding: 1.25rem 1.5rem;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+header h1 { font-size: 1.35rem; color: var(--text); }
+header p { font-size: 0.9rem; color: var(--muted); margin-top: 0.2rem; }
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+}
+button:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-secondary { background: #e2e8f0; color: var(--text); }
+.btn-secondary:hover { background: #cbd5e1; }
+.btn-danger { background: #fee2e2; color: #b91c1c; }
+.btn-danger:hover { background: #fecaca; }
+
+.hidden { display: none !important; }
+
+.error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 1.25rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+/* === VUE ARCHIPEL PANORAMIQUE === */
+.archipelago-view {
+  margin-bottom: 1.5rem;
+}
+
+.archipelago-header {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.archipelago-header h2 {
+  font-size: 1.5rem;
+  color: var(--text);
+}
+.archipelago-header p {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.archipelago-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 16px 38px rgba(3, 105, 161, 0.22);
+  background: #289bb5;
+}
+
+.archipelago-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.65) transparent;
+}
+
+.archipelago-image-wrap {
+  position: relative;
+  min-width: 1200px;
+  width: 100%;
+}
+
+.archipelago-bg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Flèches gauche / droite */
+.scroll-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(15, 23, 42, 0.62);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.scroll-arrow:hover {
+  background: rgba(15, 23, 42, 0.85);
+  transform: translateY(-50%) scale(1.08);
+}
+.scroll-left { left: 12px; }
+.scroll-right { right: 12px; }
+
+/* Zones cliquables transparentes */
+.island-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 0.7rem;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.island-hotspot:hover:not(:disabled) {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 72%);
+  border-color: #f2dfb3;
+  transform: translate(-50%, -50%) scale(1.04);
+}
+.island-hotspot.is-locked {
+  cursor: not-allowed;
+}
+
+.hotspot-tag {
+  background: rgba(60, 53, 46, 0.88);
+  color: #f2dfb3;
+  border: 1.5px solid #e6c481;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.island-hotspot:hover .hotspot-tag,
+.island-hotspot:focus-visible .hotspot-tag {
+  opacity: 1;
+  transform: translateY(0);
+}
+.island-hotspot.is-locked .hotspot-tag {
+  background: rgba(51, 65, 85, 0.84);
+  color: #e2e8f0;
+  border-color: #94a3b8;
+}
+/* Pastille de pourcentage sur la carte de l'Archipel */
+.hotspot-progress {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1.5px solid #e6c481;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+.hotspot-progress.is-done {
+  background: #059669;
+  border-color: #6ee7b7;
+  color: #fff;
+}
+
+/* Sur tablette / mobile (pas de survol souris), on laisse les pastilles visibles */
+@media (hover: none) {
+  .island-hotspot .hotspot-tag {
+    opacity: 0.92;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .hotspot-tag {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+  }
+}
+
+/* === CARTE INTERNE D'UNE ÎLE (GRILLE) === */
+
+.island-tab:hover {
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+.island-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 720px) {
+  .island-grid { grid-template-columns: 1fr; }
+}
+
+.node-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.7rem;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.08);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.node-card:hover:not(.status-0) {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 0 rgba(15, 23, 42, 0.08), 0 12px 24px rgba(15, 23, 42, 0.10);
+}
+.node-card:active:not(.status-0) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+}
+
+.node-card.status-0 {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: #f8fafc;
+  border-color: var(--locked);
+}
+.node-card.status-1 {
+  border-color: var(--todo);
+  box-shadow: 0 5px 0 rgba(245, 158, 11, 0.25);
+}
+.node-card.status-2 {
+  border-color: var(--progress);
+  box-shadow: 0 5px 0 rgba(59, 130, 246, 0.25);
+}
+.node-card.status-3 {
+  border-color: var(--mastered);
+  background: #f0fdf4;
+  box-shadow: 0 5px 0 rgba(16, 185, 129, 0.28);
+}
+.node-card.status-4 {
+  border-color: var(--expert);
+  background: #fefce8;
+  box-shadow: 0 5px 0 rgba(234, 179, 8, 0.35);
+}
+
+.node-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.node-title { font-weight: 700; font-size: 1rem; }
+.node-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #fff;
+}
+.status-0 .node-badge { background: #94a3b8; }
+.status-1 .node-badge { background: var(--todo); }
+.status-2 .node-badge { background: var(--progress); }
+.status-3 .node-badge { background: var(--mastered); }
+.status-4 .node-badge { background: var(--expert); color: #422006; }
+
+.node-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.35; }
+.node-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+.mini-bar {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.mini-bar > div {
+  height: 100%;
+  background: var(--progress);
+  transition: width 0.25s ease;
+}
+.status-3 .mini-bar > div { background: var(--mastered); }
+.status-4 .mini-bar > div { background: var(--expert); }
+
+/* Tuile Boss (num_5) */
+.node-card[data-boss="true"] {
+  border-width: 2.5px;
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+}
+.node-card[data-boss="true"] .node-title { font-size: 1.08rem; }
+.node-card[data-boss="true"].status-0 {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  box-shadow: none;
+}
+.node-card[data-boss="true"].status-1 { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+.node-card[data-boss="true"].status-2 { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+.node-card[data-boss="true"].status-3 { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
+.node-card[data-boss="true"].status-4 { background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%); }
+
+@media (max-width: 720px) {
+  .node-card[data-boss="true"] {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* === VUE QUIZ === */
+.quiz-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.75rem;
+  max-width: 680px;
+  margin: 0 auto;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  animation: cardIn 0.2s ease-out;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.quiz-level-info {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.quiz-level-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+.streak-bar {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.streak-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #10b981);
+  transition: width 0.25s ease;
+}
+
+.question-box {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-size: 1.55rem;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+  user-select: none;
+  transition: filter 0.35s ease, opacity 0.35s ease;
+}
+
+/* Mode Flash : flou après 4 s en mode Expert */
+.question-box.is-blurred {
+  filter: blur(6px);
+  opacity: 0.72;
+}
+
+.number-line-wrap {
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto 0.5rem;
+  user-select: none;
+}
+.number-line-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
+}
+
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+.input-row input {
+  font-size: 1.25rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  width: 210px;
+  text-align: center;
+  outline: none;
+}
+.input-row input:focus { border-color: var(--primary); }
+
+
+math-field#math-input {
+  width: 100%;
+  max-width: 340px;
+  min-height: 2.8rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 1.25rem;
+  border: 2px solid #cbd5e1;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  color: #0f172a;
+  --text-font-color: #0f172a;
+  --caret-color: #0f172a;
+  --contains-highlight-background-color: #e0f2fe; /* mets "transparent" si tu ne veux aucun fond */
+  --selection-background-color: #bae6fd;
+  --selection-color: #0f172a;
+  --placeholder-color: #94a3b8;
+  --highlight-inactive-background-color: transparent;
+}
+
+math-field#math-input:focus-within {
+  outline: none;
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+}
+
+.mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+.mcq-btn {
+  background: #f8fafc;
+  border: 2px solid var(--border);
+  color: var(--text);
+  padding: 0.85rem 1rem;
+  font-size: 1.05rem;
+}
+.mcq-btn:hover { border-color: var(--primary); background: #eff6ff; }
+
+.feedback {
+  margin-top: 1.15rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+}
+.feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.feedback.ko { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.feedback.info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+.hint-box {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: #fef9c3;
+  border: 1px solid #fde047;
+  color: #854d0e;
+  font-size: 0.92rem;
+}
+
+/* Barre de chrono doux (8 s) en mode Expert */
+.expert-timer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+.expert-timer-track {
+  flex: 1;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.expert-timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #10b981, #eab308);
+  transition: width 0.1s linear;
+}
+.expert-timer-fill.is-warning {
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+}
+.expert-timer-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 2.2rem;
+  text-align: right;
+}
+
+/* === PLAN ILLUSTRÉ INTERNE D'UNE ÎLE === */
+.island-map-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 1.5rem;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+}
+
+.island-map-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.island-hotspots-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.node-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 6px;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.node-hotspot:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.06);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.node-hotspot:disabled {
+  cursor: not-allowed;
+}
+
+/* Pastille d'état sous le lieu */
+.node-hotspot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.85);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+#question-box {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.5;
+}
+
+#question-box .katex {
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+}
+
+#question-box .katex-display {
+  margin: 0.25rem 0;
+}
+
+.question-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0.75rem auto 0.5rem;
+  max-width: 100%;
+}
+.question-visual.hidden {
+  display: none;
+}
+.question-visual svg {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* Couleur du badge selon le statut */
+.node-hotspot.status-0 .node-hotspot-badge { background: rgba(71, 85, 105, 0.88); }
+.node-hotspot.status-1 .node-hotspot-badge { background: #d97706; }
+.node-hotspot.status-2 .node-hotspot-badge { background: #0284c7; }
+.node-hotspot.status-3 .node-hotspot-badge { background: #059669; }
+.node-hotspot.status-4 .node-hotspot-badge { background: #ca8a04; }

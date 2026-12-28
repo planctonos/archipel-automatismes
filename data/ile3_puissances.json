@@ -1,0 +1,185 @@
+{
+  "id": "ile_puissances",
+  "title": "Les Puissances",
+  "description": "Maîtrise les puissances de 10, l'inverse (a⁻¹), l'exposant 0, les signes, la notation scientifique, les règles de calcul et les préfixes.",
+  "defaultRules": {
+    "streakToLevelUp": 3,
+    "errorsToLevelDown": 2,
+    "hintAfterError": 1
+  },
+  "diagnostic": {
+    "pivotNodeId": "puis_sci_vers",
+    "cascadeOnPass": ["puis_10_pos", "puis_10_neg", "puis_10_mult"],
+    "fallbackOnFail": ["puis_10_pos", "puis_inv", "puis_signe"]
+  },
+  "nodes": [
+    {
+      "id": "puis_10_pos",
+      "shortTitle": "10ⁿ (n ≥ 0)",
+      "title": "Puissances de 10 positives et 10⁰",
+      "description": "Passer de 10ⁿ (y compris 10⁰) à l'écriture décimale et inversement.",
+      "position": { "row": 1, "col": 1 },
+      "prerequisites": [],
+      "levels": [
+        { "level": 1, "label": "10ⁿ vers entier (n ≤ 4, dont 10⁰)" },
+        { "level": 2, "label": "Entier vers 10ⁿ" },
+        { "level": 3, "label": "Synthèse positive (n ≤ 6)" }
+      ]
+    },
+    {
+      "id": "puis_inv",
+      "shortTitle": "Inverse a⁻¹",
+      "title": "Puissance -1, exposant 0 et négatifs",
+      "description": "Distinguer l'inverse (a⁻¹ = 1/a) de l'opposé (-a), maîtriser a⁰ = 1 et calculer a⁻ⁿ.",
+      "position": { "row": 1, "col": 2 },
+      "prerequisites": [],
+      "levels": [
+        { "level": 1, "label": "Entier : a⁻¹ = 1/a (et a⁰ = 1)" },
+        { "level": 2, "label": "Signes : (-a)⁻¹ et -a⁻¹" },
+        { "level": 3, "label": "Fraction : (a/b)⁻¹ = b/a" },
+        { "level": 4, "label": "Exposant négatif : a⁻ⁿ = 1/aⁿ" }
+      ]
+    },
+    {
+      "id": "puis_signe",
+      "shortTitle": "Carrés & signes",
+      "title": "Puissances de relatifs et parenthèses",
+      "description": "Calculer a², a³, a⁰, (-a)² et éviter le piège entre -a² et (-a)².",
+      "position": { "row": 1, "col": 3 },
+      "prerequisites": [],
+      "levels": [
+        { "level": 1, "label": "Carrés, cubes et exposant 0" },
+        { "level": 2, "label": "Parenthèses : (-a)², (-a)³ et (-a)⁰" },
+        { "level": 3, "label": "Piège : -a² vs (-a)² et -a⁰ vs (-a)⁰" },
+        { "level": 4, "label": "Synthèse des signes" }
+      ]
+    },
+    {
+      "id": "puis_10_neg",
+      "shortTitle": "10⁻ⁿ",
+      "title": "Puissances de 10 négatives",
+      "description": "Passer de 10⁻ⁿ à l'écriture décimale et inversement.",
+      "position": { "row": 2, "col": 1 },
+      "prerequisites": ["puis_10_pos", "puis_inv"],
+      "levels": [
+        { "level": 1, "label": "10⁻ⁿ vers décimal (n ≤ 4)" },
+        { "level": 2, "label": "Décimal vers 10⁻ⁿ" },
+        { "level": 3, "label": "Mix 10ⁿ, 10⁰ et 10⁻ⁿ" }
+      ]
+    },
+    {
+      "id": "puis_10_mult",
+      "shortTitle": "× 10ⁿ / 10⁻ⁿ",
+      "title": "Multiplier par une puissance de 10",
+      "description": "Relier le glissement de virgule à la multiplication par 10ⁿ ou 10⁻ⁿ.",
+      "position": { "row": 2, "col": 2 },
+      "prerequisites": ["puis_10_pos", "puis_10_neg"],
+      "levels": [
+        { "level": 1, "label": "Multiplier par 10ⁿ (n ≥ 0)" },
+        { "level": 2, "label": "Multiplier par 10⁻ⁿ (n > 0)" },
+        { "level": 3, "label": "Mix glissements positifs et négatifs" }
+      ]
+    },
+    {
+      "id": "puis_regles_mult",
+      "shortTitle": "aᵐ × aⁿ",
+      "title": "Produit de puissances de même base",
+      "description": "Appliquer aᵐ × aⁿ = aᵐ⁺ⁿ avec des exposants positifs, nuls et négatifs.",
+      "position": { "row": 2, "col": 3 },
+      "prerequisites": ["puis_signe", "puis_inv"],
+      "levels": [
+        { "level": 1, "label": "Exposants positifs" },
+        { "level": 2, "label": "Exposants relatifs (dont résultat 0)" },
+        { "level": 3, "label": "Base 10 et base a" }
+      ]
+    },
+    {
+      "id": "puis_sci_vers",
+      "shortTitle": "→ Sci",
+      "title": "Écrire et simplifier en notation scientifique",
+      "description": "Transformer un nombre ou réajuster a × 10ⁿ pour obtenir 1 ≤ a < 10.",
+      "position": { "row": 3, "col": 1 },
+      "prerequisites": ["puis_10_mult"],
+      "levels": [
+        { "level": 1, "label": "Grands nombres (exposant ≥ 0)" },
+        { "level": 2, "label": "Petits nombres (exposant < 0)" },
+        { "level": 3, "label": "Mix grands et petits nombres" },
+        { "level": 4, "label": "Réajustement (ex : 12 × 10³ → 1,2 × 10⁴)" }
+      ]
+    },
+    {
+      "id": "puis_sci_depuis",
+      "shortTitle": "Sci → Déc",
+      "title": "De la notation scientifique au décimal",
+      "description": "Convertir a × 10ⁿ en écriture décimale sans erreur de zéros.",
+      "position": { "row": 3, "col": 2 },
+      "prerequisites": ["puis_sci_vers"],
+      "levels": [
+        { "level": 1, "label": "Exposant positif" },
+        { "level": 2, "label": "Exposant négatif" },
+        { "level": 3, "label": "Mix complet" }
+      ]
+    },
+    {
+      "id": "puis_regles_div",
+      "shortTitle": "aᵐ/aⁿ & (aᵐ)ⁿ",
+      "title": "Quotient et puissance de puissance",
+      "description": "Appliquer aᵐ / aⁿ = aᵐ⁻ⁿ et (aᵐ)ⁿ = aᵐˣⁿ.",
+      "position": { "row": 3, "col": 3 },
+      "prerequisites": ["puis_regles_mult"],
+      "levels": [
+        { "level": 1, "label": "Quotient simple (exposants positifs)" },
+        { "level": 2, "label": "Quotient avec exposants négatifs" },
+        { "level": 3, "label": "Puissance de puissance (aᵐ)ⁿ" },
+        { "level": 4, "label": "Enchaînements complets" }
+      ]
+    },
+    {
+      "id": "puis_prod_quot",
+      "shortTitle": "(ab)ⁿ & (a/b)ⁿ",
+      "title": "Puissance d'un produit, quotient et bases ≠ 10",
+      "description": "Développer ou regrouper (ab)ⁿ et (a/b)ⁿ, et simplifier des expressions de bases différentes.",
+      "position": { "row": 4, "col": 1 },
+      "prerequisites": ["puis_regles_div"],
+      "levels": [
+        { "level": 1, "label": "Fraction : (a/b)ⁿ = aⁿ/bⁿ" },
+        { "level": 2, "label": "Produit : (ab)ⁿ et (kx)ⁿ" },
+        { "level": 3, "label": "Regrouper : aⁿ×bⁿ et aⁿ/bⁿ" },
+        { "level": 4, "label": "Simplifier des bases différentes (ex : 2⁵ / 4²)" }
+      ]
+    },
+    {
+      "id": "puis_prefixes",
+      "shortTitle": "Préfixes SI",
+      "title": "Préfixes et conversions d'unités",
+      "description": "Associer kilo, méga, giga, milli, micro, nano à leur puissance de 10 et convertir.",
+      "position": { "row": 4, "col": 2 },
+      "prerequisites": ["puis_10_neg"],
+      "levels": [
+        { "level": 1, "label": "Apprendre : préfixe → 10ⁿ (k, M, m, µ)" },
+        { "level": 2, "label": "Apprendre : 10ⁿ → préfixe (avec G et n)" },
+        { "level": 3, "label": "Convertir vers l'unité de base (ex : km → m)" },
+        { "level": 4, "label": "Convertir entre deux préfixes (ex : M → k, m → µ)" }
+      ]
+    },
+    {
+      "id": "puis_boss",
+      "shortTitle": "👑 Boss Puissances",
+      "title": "Boss : Synthèse des Puissances",
+      "description": "Défi exhaustif (sac de tirage) : 10ⁿ, inverse a⁻¹, exposant 0, signes, notation scientifique, règles, (ab)ⁿ/(a/b)ⁿ et préfixes.",
+      "isBoss": true,
+      "position": { "row": 5, "col": 1 },
+      "prerequisites": ["puis_sci_depuis", "puis_prod_quot", "puis_prefixes"],
+      "rules": {
+        "streakToLevelUp": 5,
+        "errorsToLevelDown": 2,
+        "hintAfterError": 1
+      },
+      "levels": [
+        { "level": 1, "label": "Puissances de 10, inverse & préfixes" },
+        { "level": 2, "label": "Signes, notation sci & règles" },
+        { "level": 3, "label": "Défi Boss complet" }
+      ]
+    }
+  ]
+}

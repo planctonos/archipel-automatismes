@@ -1,0 +1,375 @@
+{
+  "id": "ile4",
+  "title": "Île des Proportions & Évolutions",
+  "subtitle": "Du tableau de proportionnalité au coefficient multiplicateur",
+  "defaultRules": {
+    "streakToLevelUp": 3,
+    "errorsToLevelDown": 2,
+    "hintAfterError": 1
+  },
+  "diagnostic": {
+    "pivotNodeId": "p4_cm_base",
+    "cascadeOnPass": [
+      "p4_quatrieme",
+      "p4_prop_calc",
+      "p4_pct_mental",
+      "p4_pct_conv",
+      "p4_cm_base"
+    ],
+    "fallbackOnFail": "p4_pct_conv"
+  },
+  "nodes": [
+    {
+      "id": "p4_quatrieme",
+      "title": "Proportionnalité & Quatrième proportionnelle",
+      "shortTitle": "4e proportionnelle",
+      "row": 1,
+      "col": 1,
+      "prerequisites": [],
+      "inputMode": "text",
+      "hint": "Cherche le coefficient multiplicateur permettant de passer d'une ligne (ou d'une colonne) à l'autre, ou utilise le produit en croix.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Reconnaître une proportionnalité & coefficient",
+          "description": "Identifier si un tableau est proportionnel ou trouver le coefficient de proportionnalité."
+        },
+        {
+          "level": 2,
+          "label": "Quatrième proportionnelle (entiers)",
+          "description": "Calculer une valeur manquante dans un tableau à 4 cases par produit en croix ou linéarité."
+        },
+        {
+          "level": 3,
+          "label": "Problèmes concrets (décimaux)",
+          "description": "Résoudre des situations de proportionnalité directe (recette, consommation, prix, devises) avec des décimaux."
+        }
+      ]
+    },
+    {
+      "id": "p4_prop_calc",
+      "title": "Proportions & Échelles",
+      "shortTitle": "Proportions",
+      "row": 1,
+      "col": 2,
+      "prerequisites": [],
+      "inputMode": "math",
+      "hint": "La proportion d'une sous-population est le quotient effectif de la partie / effectif total. Pense à vérifier l'unité demandée.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Calculer une proportion",
+          "description": "Exprimer une proportion sous forme de fraction irréductible ou de nombre décimal."
+        },
+        {
+          "level": 2,
+          "label": "Calculer un sous-effectif",
+          "description": "Appliquer la relation n_A = p × N à partir d'une proportion décimale, d'une fraction ou d'un pourcentage."
+        },
+        {
+          "level": 3,
+          "label": "Échelles, vitesses & grandeurs simples",
+          "description": "Exploiter une échelle cartographique, une vitesse moyenne ou une masse volumique simple."
+        }
+      ]
+    },
+    {
+      "id": "p4_pct_mental",
+      "title": "Pourcentages usuels (calcul mental)",
+      "shortTitle": "% usuels",
+      "row": 1,
+      "col": 3,
+      "prerequisites": [],
+      "inputMode": "text",
+      "hint": "50 % c'est diviser par 2, 25 % par 4, 10 % par 10, et 1 % par 100. Combine ces repères pour les autres taux.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "50 %, 25 %, 10 %, 1 %",
+          "description": "Calculer mentalement un pourcentage de référence sur un nombre entier simple."
+        },
+        {
+          "level": 2,
+          "label": "20 %, 75 %, 5 %, 15 %",
+          "description": "Utiliser une décomposition mentale (ex. 15 % = 10 % + 5 % ou 75 % = 3 × 25 %)."
+        },
+        {
+          "level": 3,
+          "label": "Retrouver le total",
+          "description": "Remonter à l'effectif ou au prix total à partir d'un pourcentage usuel connu (ex. 20 % représentent 14 €)."
+        }
+      ]
+    },
+    {
+      "id": "p4_pct_conv",
+      "title": "Conversions % ↔ Décimal ↔ Fraction",
+      "shortTitle": "Conversions %",
+      "row": 2,
+      "col": 1,
+      "prerequisites": [
+        "p4_prop_calc",
+        "p4_pct_mental"
+      ],
+      "inputMode": "math",
+      "hint": "Pour passer d'un pourcentage à une écriture décimale, divise par 100 (décale la virgule de 2 rangs vers la gauche).",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Pourcentage ↔ Décimal",
+          "description": "Convertir dans les deux sens des pourcentages courants entre 1 % et 99 %."
+        },
+        {
+          "level": 2,
+          "label": "Fractions usuelles",
+          "description": "Associer les fractions de référence (1/4, 3/4, 1/5, 2/5, 1/8, 1/20...) à leur pourcentage et écriture décimale."
+        },
+        {
+          "level": 3,
+          "label": "Taux > 100 % ou < 1 %",
+          "description": "Convertir sans erreur de virgule des taux extrêmes comme 0,4 %, 125 % ou 230 %."
+        }
+      ]
+    },
+    {
+      "id": "p4_cm_base",
+      "title": "Taux d'évolution ↔ Coefficient multiplicateur",
+      "shortTitle": "Taux ↔ CM",
+      "row": 2,
+      "col": 2,
+      "prerequisites": [
+        "p4_pct_conv"
+      ],
+      "inputMode": "text",
+      "hint": "Le coefficient multiplicateur vaut CM = 1 + t (hausse) ou CM = 1 - t (baisse), avec t en écriture décimale.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Hausse / baisse simple → CM",
+          "description": "Donner le coefficient multiplicateur associé à une évolution simple (+10 %, -25 %, +50 %...)."
+        },
+        {
+          "level": 2,
+          "label": "CM → Taux d'évolution (avec signe)",
+          "description": "Retrouver le pourcentage d'évolution et préciser s'il s'agit d'une hausse (+) ou d'une baisse (-)."
+        },
+        {
+          "level": 3,
+          "label": "Taux > 100 % ou CM très petit",
+          "description": "Maîtriser les cas moins intuitifs : +150 % (CM = 2,5), tripler (+200 %), ou CM = 0,08 (-92 %)."
+        }
+      ]
+    },
+    {
+      "id": "p4_prop_prop",
+      "title": "Proportions de proportions",
+      "shortTitle": "Part d'une part",
+      "row": 2,
+      "col": 3,
+      "prerequisites": [
+        "p4_pct_conv"
+      ],
+      "inputMode": "text",
+      "hint": "Une proportion de proportion se calcule en multipliant les deux proportions en écriture décimale : p = p1 × p2.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Part d'une part (simple)",
+          "description": "Calculer directement une proportion d'une proportion (ex. 20 % des 30 %)."
+        },
+        {
+          "level": 2,
+          "label": "Problèmes contextualisés",
+          "description": "Identifier les deux pourcentages qui s'emboîtent dans un énoncé concret (produits, effectifs, enquêtes)."
+        },
+        {
+          "level": 3,
+          "label": "Emboîtement à 3 niveaux",
+          "description": "Déterminer une proportion globale issue de trois sous-ensembles successifs."
+        }
+      ]
+    },
+    {
+      "id": "p4_evol_appl",
+      "title": "Appliquer une évolution",
+      "shortTitle": "Appliquer CM",
+      "row": 3,
+      "col": 1,
+      "prerequisites": [
+        "p4_cm_base"
+      ],
+      "inputMode": "text",
+      "hint": "Multiplie directement la valeur initiale par le coefficient multiplicateur : Vf = Vi × CM.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "CM simple (+10 %, -20 %...)",
+          "description": "Calculer une valeur finale à partir d'un taux simple et d'une valeur initiale entière."
+        },
+        {
+          "level": 2,
+          "label": "Taux quelconque (+12 %, -15 %...)",
+          "description": "Appliquer un coefficient multiplicateur décimal quelconque (arrondi précisé si nécessaire)."
+        },
+        {
+          "level": 3,
+          "label": "Comparaison de deux évolutions",
+          "description": "Comparer deux offres ou deux évolutions à partir de leurs valeurs finales."
+        }
+      ]
+    },
+    {
+      "id": "p4_taux_calc",
+      "title": "Calculer un taux d'évolution",
+      "shortTitle": "Calculer un taux",
+      "row": 3,
+      "col": 2,
+      "prerequisites": [
+        "p4_cm_base"
+      ],
+      "inputMode": "text",
+      "hint": "Calcule le quotient Vf / Vi pour obtenir le CM, puis soustrais 1 (ou utilise (Vf - Vi) / Vi).",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Passer de 100 à ...",
+          "description": "Lire mentalement le taux d'évolution lorsque la valeur de départ est 100 (ou un multiple évident)."
+        },
+        {
+          "level": 2,
+          "label": "Valeurs entières",
+          "description": "Calculer un taux d'évolution exact à partir de deux entiers via (Vf - Vi) / Vi ou Vf / Vi - 1."
+        },
+        {
+          "level": 3,
+          "label": "Valeurs décimales & arrondi",
+          "description": "Déterminer un taux d'évolution sur des valeurs décimales en arrondissant à 0,1 % près."
+        }
+      ]
+    },
+    {
+      "id": "p4_val_init",
+      "title": "Retrouver la valeur initiale",
+      "shortTitle": "Valeur initiale",
+      "row": 3,
+      "col": 3,
+      "prerequisites": [
+        "p4_evol_appl"
+      ],
+      "inputMode": "text",
+      "hint": "Ne fais surtout pas l'évolution opposée ! Puisque Vf = Vi × CM, on a Vi = Vf / CM.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "CM simple (+25 %, -20 %...)",
+          "description": "Retrouver un prix ou un effectif avant une hausse ou une baisse simple."
+        },
+        {
+          "level": 2,
+          "label": "Division par un CM quelconque",
+          "description": "Calculer Vi = Vf / CM avec des taux variés (arrondi précisé si nécessaire)."
+        },
+        {
+          "level": 3,
+          "label": "Déjouer le piège classique",
+          "description": "Corriger une valeur retrouvée après une hausse ou une baisse sans céder au réflexe du taux opposé."
+        }
+      ]
+    },
+    {
+      "id": "p4_evol_succ",
+      "title": "Évolutions successives",
+      "shortTitle": "Évol. successives",
+      "row": 4,
+      "col": 1,
+      "prerequisites": [
+        "p4_evol_appl",
+        "p4_taux_calc"
+      ],
+      "inputMode": "text",
+      "hint": "On n'additionne jamais les taux ! Multiplie les coefficients multiplicateurs : CM_global = CM1 × CM2.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Produit de 2 CM simples",
+          "description": "Trouver le taux global résultant de deux évolutions simples (ex. +10 % puis +20 %)."
+        },
+        {
+          "level": 2,
+          "label": "2 taux quelconques",
+          "description": "Calculer le taux d'évolution global avec arrondi à 0,1 % près."
+        },
+        {
+          "level": 3,
+          "label": "Taux identiques répétés (CM^n)",
+          "description": "Déterminer l'évolution globale après 2 ou 3 hausses ou baisses identiques successives."
+        }
+      ]
+    },
+    {
+      "id": "p4_evol_rec",
+      "title": "Évolution réciproque",
+      "shortTitle": "Évol. réciproque",
+      "row": 4,
+      "col": 2,
+      "prerequisites": [
+        "p4_val_init"
+      ],
+      "inputMode": "text",
+      "hint": "Pour annuler un coefficient multiplicateur CM, on multiplie par son inverse : CM' = 1 / CM.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Taux simples",
+          "description": "Connaître ou retrouver l'évolution réciproque de cas classiques (+25 % → -20 %, +100 % → -50 %...)."
+        },
+        {
+          "level": 2,
+          "label": "Calcul via 1 / CM",
+          "description": "Calculer le taux réciproque d'une évolution donnée en passant par l'inverse du CM."
+        },
+        {
+          "level": 3,
+          "label": "Arrondi à 0,1 % & vérification",
+          "description": "Déterminer un taux réciproque approché à 0,1 % près pour revenir à la valeur de départ."
+        }
+      ]
+    },
+    {
+      "id": "p4_boss",
+      "title": "Le Grand Comptoir Maritime",
+      "shortTitle": "Boss Final",
+      "row": 5,
+      "col": 1,
+      "isBoss": true,
+      "useShuffleBag": true,
+      "shuffleBagPool": [
+        "p4_quatrieme",
+        "p4_prop_calc",
+        "p4_pct_mental",
+        "p4_pct_conv",
+        "p4_cm_base",
+        "p4_prop_prop",
+        "p4_evol_appl",
+        "p4_taux_calc",
+        "p4_val_init",
+        "p4_evol_succ",
+        "p4_evol_rec"
+      ],
+      "prerequisites": [
+        "p4_quatrieme",
+        "p4_prop_prop",
+        "p4_evol_succ",
+        "p4_evol_rec"
+      ],
+      "inputMode": "text",
+      "hint": "Identifie d'abord la nature du problème : proportionnalité, part d'une part, recherche de Vf, de Vi, taux ou CM inverse.",
+      "levels": [
+        {
+          "level": 1,
+          "label": "Épreuve du Comptoir",
+          "description": "Tirage exhaustif (Shuffle Bag) mêlant l'ensemble des 11 compétences de l'île."
+        }
+      ]
+    }
+  ]
+}
