@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tableau de bord Prof — Automatismes</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --lvl-0: #cbd5e1; /* Verrouillé */
+      --lvl-1: #f97316; /* À travailler */
+      --lvl-2: #3b82f6; /* En cours */
+      --lvl-3: #10b981; /* Maîtrisé */
+      --lvl-4: #eab308; /* Expert */
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* Écran de connexion */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      width: 100%;
+      max-width: 420px;
+      padding: 28px;
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .field input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-active { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+    .w-100 { width: 100%; }
+
+    .error-msg {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 14px 0;
+    }
+
+    /* En-tête fixe */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .controls select,
+    .controls input[type="search"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--surface);
+    }
+    .controls input[type="search"] { min-width: 200px; }
+
+    /* Onglets */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 14px 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .tab-btn {
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-alt); }
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--bg);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+
+    /* Contenu principal */
+    main { padding: 20px; max-width: 1440px; margin: 0 auto; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header h2 { margin: 0; font-size: 1rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #334155;
+      white-space: nowrap;
+    }
+    tr.clickable:hover td { background: #f1f5f9; cursor: pointer; }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+      border-right: 1px solid var(--border);
+    }
+    th.sticky-col { background: var(--surface-alt); z-index: 3; }
+
+    /* Barres segmentées */
+    .seg-bar {
+      display: flex;
+      height: 10px;
+      min-width: 110px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .seg-0 { background: var(--lvl-0); }
+    .seg-1 { background: var(--lvl-1); }
+    .seg-2 { background: var(--lvl-2); }
+    .seg-3 { background: var(--lvl-3); }
+    .seg-4 { background: var(--lvl-4); }
+
+    /* Pastilles 0-4 */
+    .cell-lvl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #fff;
+      cursor: help;
+    }
+    .lvl-0 { background: var(--lvl-0); color: #334155; }
+    .lvl-1 { background: var(--lvl-1); }
+    .lvl-2 { background: var(--lvl-2); }
+    .lvl-3 { background: var(--lvl-3); }
+    .lvl-4 { background: var(--lvl-4); color: #422006; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      align-items: center;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    /* Tiroir latéral fiche élève */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 50;
+      display: none;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(460px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.15);
+      z-index: 51;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .mini-list { list-style: none; padding: 0; margin: 8px 0 18px; }
+    .mini-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .text-center { text-align: center; }
+
+    @media print {
+      .topbar, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card, .kpi-card { box-shadow: none; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ÉCRAN DE CONNEXION -->
+  <section id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <h1>Espace Prof — Automatismes</h1>
+      <p>Connectez-vous avec votre compte enseignant Supabase pour consulter les bilans de maîtrise.</p>
+      <div id="loginError" class="error-msg"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="emailInput">Email enseignant</label>
+          <input id="emailInput" type="email" required placeholder="prof@lycee.fr" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Mot de passe</label>
+          <input id="passwordInput" type="password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100" id="loginBtn">Se connecter</button>
+      </form>
+      <div class="divider">— ou —</div>
+      <button type="button" class="btn w-100" id="demoBtn">Tester avec des données de démo</button>
+    </div>
+  </section>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <span>Suivi des Automatismes</span>
+          <span id="modeBadge" class="badge">Supabase</span>
+          <span id="csvBadge" class="badge hidden">Noms chargés (local)</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="file" id="csvInput" accept=".csv,text/csv" class="hidden" />
+          <button type="button" class="btn" id="importCsvBtn">Importer CSV</button>
+          <button type="button" class="btn hidden" id="toggleNamesBtn">Masquer les noms</button>
+          <button type="button" class="btn" id="refreshBtn">Actualiser</button>
+          <button type="button" class="btn" id="exportCsvBtn">Exporter CSV</button>
+          <button type="button" class="btn" onclick="window.print()">Imprimer</button>
+          <button type="button" class="btn btn-danger" id="logoutBtn">Déconnexion</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="classFilter" title="Filtrer par classe">
+          <option value="">Toutes les classes</option>
+        </select>
+        <select id="periodFilter" title="Filtrer par période">
+          <option value="all">Toute la période</option>
+          <option value="7">7 derniers jours</option>
+          <option value="30">30 derniers jours</option>
+        </select>
+        <input type="search" id="searchInput" placeholder="Rechercher un code ou un nom..." />
+        <div class="legend" style="margin-left:auto;">
+          <span class="legend-item"><span class="legend-dot lvl-0"></span>0 Verrouillé</span>
+          <span class="legend-item"><span class="legend-dot lvl-1"></span>1 À travailler</span>
+          <span class="legend-item"><span class="legend-dot lvl-2"></span>2 En cours</span>
+          <span class="legend-item"><span class="legend-dot lvl-3"></span>3 Maîtrisé</span>
+          <span class="legend-item"><span class="legend-dot lvl-4"></span>4 Expert</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabsBar"></nav>
+
+    <main>
+      <div id="globalError" class="error-msg"></div>
+      <div id="tabContent"></div>
+    </main>
+  </div>
+
+  <!-- TIROIR LATÉRAL : FICHE ÉLÈVE -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="studentDrawer" class="drawer" aria-label="Fiche élève">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle" style="margin:0; font-size:1.1rem;">Élève</h2>
+        <div id="drawerSub" class="muted" style="font-size:0.85rem;"></div>
+      </div>
+      <button type="button" class="btn" id="closeDrawerBtn">Fermer</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    /* =====================================================================
+       1. CONFIGURATION UNIQUE (à adapter avec votre projet Supabase)
+       ===================================================================== */
+    const CONFIG = {
+      SUPABASE_URL: "https://VOTRE_PROJET.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_VOTRE_CLE",
+      // Libellés optionnels pour embellir les onglets détectés automatiquement
+      ISLAND_LABELS: {
+        ile1: "Île 1 · Entiers & Décimaux",
+        ile2: "Île 2 · Fractions",
+        ile3: "Île 3 · Puissances",
+        ile4: "Île 4 · Proportions & Évolutions",
+        ile5: "Île 5 · Calcul littéral",
+        ile6: "Île 6 · Équations",
+        ile7: "Île 7 · Fonctions & Courbes",
+        ile8: "Île 8 · Géométrie & Grandeurs"
+      }
+    };
+
+    const SESSION_KEYS = {
+      TOKEN: "auto_prof_jwt",
+      CSV_MAP: "auto_prof_csv_map"
+    };
+
+    const LEVEL_LABELS = {
+      0: "Verrouillé",
+      1: "À travailler",
+      2: "En cours",
+      3: "Maîtrisé",
+      4: "Expert"
+    };
+
+    /* =====================================================================
+       2. ÉTAT DE L'APPLICATION
+       ===================================================================== */
+    const state = {
+      demoMode: false,
+      accessToken: sessionStorage.getItem(SESSION_KEYS.TOKEN) || "",
+      csvMap: loadCsvFromSession(),
+      hideNames: false,
+      activeTab: "global",
+      needOnlyCompId: "", // filtre "Groupes de besoin" dans un onglet d'île
+      profils: [],
+      maitrise: [],
+      historique: [],
+      islands: [] // détecté automatiquement : [{ id, label, competences: [{ id, label }] }]
+    };
+
+    function loadCsvFromSession() {
+      try {
+        return JSON.parse(sessionStorage.getItem(SESSION_KEYS.CSV_MAP) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    /* =====================================================================
+       3. AUTHENTIFICATION & APPELS SUPABASE
+       ===================================================================== */
+    function isConfigured() {
+      return (
+        CONFIG.SUPABASE_URL.startsWith("https://") &&
+        !CONFIG.SUPABASE_URL.includes("VOTRE_PROJET") &&
+        CONFIG.SUPABASE_ANON_KEY.length > 20
+      );
+    }
+
+    async function signInWithSupabase(email, password) {
+      if (!isConfigured()) {
+        throw new Error("Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans le bloc CONFIG en haut de prof.html.");
+      }
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": CONFIG.SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error_description || data.msg || "Identifiants invalides.");
+      }
+      return data.access_token;
+    }
+
+    async function fetchTable(tableName, query = "") {
+      const url = `${CONFIG.SUPABASE_URL}/rest/v1/${tableName}${query}`;
+      const res = await fetch(url, {
+        headers: {
+          "apikey": CONFIG.SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${state.accessToken}`
+        }
+      });
+      if (res.status === 401 || res.status === 403) {
+        throw new Error("Session expirée ou accès refusé par les règles RLS de Supabase.");
+      }
+      if (!res.ok) {
+        throw new Error(`Erreur Supabase (${tableName}) : HTTP ${res.status}`);
+      }
+      return await res.json();
+    }
+
+    async function loadAllData() {
+      hideGlobalError();
+      if (state.demoMode) {
+        loadDemoData();
+        afterDataLoaded();
+        return;
+      }
+      try {
+        const [profils, maitrise, historique] = await Promise.all([
+          fetchTable("auto_profils", "?select=*&order=code_eleve.asc"),
+          fetchTable("auto_maitrise", "?select=*"),
+          fetchTable("auto_historique", "?select=*&order=created_at.desc&limit=500").catch(() => [])
+        ]);
+        state.profils = profils;
+        state.maitrise = maitrise;
+        state.historique = historique;
+        afterDataLoaded();
+      } catch (err) {
+        showGlobalError(err.message);
+      }
+    }
+
+    function loadDemoData() {
+      const now = Date.now();
+      const day = 86400000;
+      state.profils = [
+        { code_eleve: "2D-101", classe: "2nde A", xp_total: 420, derniere_activite: new Date(now - 1 * day).toISOString() },
+        { code_eleve: "2D-102", classe: "2nde A", xp_total: 690, derniere_activite: new Date(now - 2 * day).toISOString() },
+        { code_eleve: "2D-103", classe: "2nde A", xp_total: 180, derniere_activite: new Date(now - 12 * day).toISOString() },
+        { code_eleve: "1SP-201", classe: "1re Spé", xp_total: 910, derniere_activite: new Date(now - 0.5 * day).toISOString() },
+        { code_eleve: "1SP-202", classe: "1re Spé", xp_total: 510, derniere_activite: new Date(now - 4 * day).toISOString() }
+      ];
+      const comps = [
+        "ile1_addition_relatifs", "ile1_priorites_calcul", "ile1_multiplication_decimaux",
+        "ile4_coeff_decimal", "ile4_taux_evolution", "ile4_part_pourcentage",
+        "ile5_developper_simple", "ile5_reduire_expression", "ile5_factoriser_simple"
+      ];
+      const matrix = {
+        "2D-101": [3, 2, 3, 2, 1, 3, 1, 0, 0],
+        "2D-102": [4, 3, 4, 3, 3, 3, 2, 2, 1],
+        "2D-103": [1, 1, 2, 1, 0, 1, 0, 0, 0],
+        "1SP-201": [4, 4, 4, 4, 3, 4, 3, 3, 2],
+        "1SP-202": [3, 3, 3, 2, 1, 2, 2, 1, 1]
+      };
+      state.maitrise = [];
+      for (const [code, levels] of Object.entries(matrix)) {
+        comps.forEach((cid, i) => {
+          state.maitrise.push({
+            code_eleve: code,
+            competence_id: cid,
+            niveau: levels[i],
+            meilleur_serie: levels[i] * 2 + (i % 2),
+            updated_at: new Date(now - (i + 1) * day).toISOString()
+          });
+        });
+      }
+      state.historique = [
+        { code_eleve: "2D-101", competence_id: "ile4_taux_evolution", score: 2, total: 5, temps_sec: 140, created_at: new Date(now - 1 * day).toISOString() },
+        { code_eleve: "2D-102", competence_id: "ile4_coeff_decimal", score: 5, total: 5, temps_sec: 85, created_at: new Date(now - 2 * day).toISOString() },
+        { code_eleve: "1SP-201", competence_id: "ile5_developper_simple", score: 8, total: 10, temps_sec: 190, created_at: new Date(now - 0.5 * day).toISOString() }
+      ];
+    }
+
+    /* =====================================================================
+       4. DÉTECTION AUTOMATIQUE DES ÎLES & COMPÉTENCES
+       ===================================================================== */
+    function detectIslands(maitriseRows) {
+      const map = new Map();
+      const compSet = new Set(maitriseRows.map(r => r.competence_id).filter(Boolean));
+      const sortedIds = Array.from(compSet).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+
+      for (const compId of sortedIds) {
+        // Prend le premier segment avant "_" ou "-" comme identifiant d'île
+        const parts = compId.split(/[_-]/);
+        const islandId = parts.length > 1 ? parts[0].toLowerCase() : "autres";
+        const rawLabel = parts.length > 1 ? parts.slice(1).join(" ") : compId;
+        const compLabel = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
+
+        if (!map.has(islandId)) {
+          const prettyIsland =
+            CONFIG.ISLAND_LABELS[islandId] ||
+            islandId.replace(/^ile(\d+)$/i, "Île $1").replace(/^./, c => c.toUpperCase());
+          map.set(islandId, { id: islandId, label: prettyIsland, competences: [] });
+        }
+        map.get(islandId).competences.push({ id: compId, label: compLabel });
+      }
+
+      return Array.from(map.values()).sort((a, b) => a.id.localeCompare(b.id, "fr", { numeric: true }));
+    }
+
+    /* =====================================================================
+       5. UTILITAIRES CSV & FILTRAGE
+       ===================================================================== */
+    function parseCsvFile(text) {
+      const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim());
+      const map = {};
+      for (let i = 0; i < lines.length; i++) {
+        const cols = lines[i].split(";").map(c => c.trim());
+        if (cols.length < 2) continue;
+        // Ignorer l'en-tête éventuel
+        if (i === 0 && cols[0].toLowerCase().includes("code")) continue;
+        const [code, nom = "", prenom = "", classe = ""] = cols;
+        if (!code) continue;
+        map[code.toUpperCase()] = { nom, prenom, classe };
+      }
+      return map;
+    }
+
+    function getStudentMeta(code) {
+      return state.csvMap[(code || "").toUpperCase()] || null;
+    }
+
+    function getDisplayName(code) {
+      if (state.hideNames) return "";
+      const meta = getStudentMeta(code);
+      if (!meta) return "";
+      return `${meta.nom} ${meta.prenom}`.trim();
+    }
+
+    function getStudentClass(profil) {
+      const meta = getStudentMeta(profil.code_eleve);
+      return (meta && meta.classe) || profil.classe || "Non classé";
+    }
+
+    function getFilteredStudents() {
+      const selectedClass = document.getElementById("classFilter").value;
+      const periodDays = document.getElementById("periodFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const now = Date.now();
+
+      return state.profils.filter(p => {
+        const cls = getStudentClass(p);
+        if (selectedClass && cls !== selectedClass) return false;
+
+        if (periodDays !== "all" && p.derniere_activite) {
+          const ageDays = (now - new Date(p.derniere_activite).getTime()) / 86400000;
+          if (ageDays > Number(periodDays)) return false;
+        }
+
+        if (q) {
+          const codeMatch = p.code_eleve.toLowerCase().includes(q);
+          const nameMatch = getDisplayName(p.code_eleve).toLowerCase().includes(q);
+          if (!codeMatch && !nameMatch) return false;
+        }
+        return true;
+      });
+    }
+
+    function buildMaitriseIndex() {
+      const idx = {};
+      for (const row of state.maitrise) {
+        if (!idx[row.code_eleve]) idx[row.code_eleve] = {};
+        idx[row.code_eleve][row.competence_id] = row;
+      }
+      return idx;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fr-FR");
+    }
+
+    /* =====================================================================
+       6. RENDU DE L'INTERFACE
+       ===================================================================== */
+    function afterDataLoaded() {
+      state.islands = detectIslands(state.maitrise);
+      updateClassDropdown();
+      updateCsvUI();
+      renderTabs();
+      renderActiveTab();
+    }
+
+    function updateClassDropdown() {
+      const sel = document.getElementById("classFilter");
+      const current = sel.value;
+      const classes = Array.from(new Set(state.profils.map(p => getStudentClass(p)))).sort();
+      sel.innerHTML = `<option value="">Toutes les classes</option>` +
+        classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (classes.includes(current)) sel.value = current;
+    }
+
+    function updateCsvUI() {
+      const count = Object.keys(state.csvMap).length;
+      const badge = document.getElementById("csvBadge");
+      const toggleBtn = document.getElementById("toggleNamesBtn");
+      if (count > 0) {
+        badge.classList.remove("hidden");
+        badge.className = "badge badge-green";
+        badge.textContent = `CSV local : ${count} élèves`;
+        toggleBtn.classList.remove("hidden");
+        toggleBtn.textContent = state.hideNames ? "Afficher les noms" : "Masquer les noms";
+        toggleBtn.classList.toggle("btn-active", state.hideNames);
+      } else {
+        badge.classList.add("hidden");
+        toggleBtn.classList.add("hidden");
+      }
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById("tabsBar");
+      const items = [
+        { id: "global", label: "Bilan Global" },
+        ...state.islands.map(i => ({ id: i.id, label: i.label }))
+      ];
+      bar.innerHTML = items.map(t => `
+        <button class="tab-btn ${state.activeTab === t.id ? "active" : ""}" data-tab="${escapeHtml(t.id)}">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join("");
+
+      bar.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          state.needOnlyCompId = "";
+          renderTabs();
+          renderActiveTab();
+        });
+      });
+    }
+
+    function renderActiveTab() {
+      const container = document.getElementById("tabContent");
+      const students = getFilteredStudents();
+      const idx = buildMaitriseIndex();
+
+      if (state.activeTab === "global") {
+        container.innerHTML = renderGlobalView(students, idx);
+        container.querySelectorAll("tr[data-code]").forEach(tr => {
+          tr.addEventListener("click", () => openDrawer(tr.dataset.code, idx));
+        });
+      } else {
+        const island = state.islands.find(i => i.id === state.activeTab);
+        if (!island) {
+          container.innerHTML = `<div class="card" style="padding:20px;">Aucune compétence détectée.</div>`;
+          return;
+        }
+        container.innerHTML = renderIslandView(island, students, idx);
+        container.querySelectorAll("button[data-need-comp]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const cid = btn.dataset.needComp;
+            state.needOnlyCompId = state.needOnlyCompId === cid ? "" : cid;
+            renderActiveTab();
+          });
+        });
+        container.querySelectorAll("td.student-cell[data-code]").forEach(td => {
+          td.addEventListener("click", () => openDrawer(td.dataset.code, idx));
+        });
+      }
+    }
+
+    function renderGlobalView(students, idx) {
+      const allComps = state.islands.flatMap(i => i.competences);
+      let totalMastered = 0;
+      let totalSlots = students.length * allComps.length;
+      let xpSum = 0;
+      const orangeCounts = {};
+      allComps.forEach(c => { orangeCounts[c.id] = 0; });
+
+      for (const p of students) {
+        xpSum += Number(p.xp_total || 0);
+        const sMap = idx[p.code_eleve] || {};
+        for (const c of allComps) {
+          const lvl = sMap[c.id] ? Number(sMap[c.id].niveau) : 0;
+          if (lvl >= 3) totalMastered++;
+          if (lvl === 1) orangeCounts[c.id]++;
+        }
+      }
+
+      const avgMastery = totalSlots ? Math.round((totalMastered / totalSlots) * 100) : 0;
+      const avgXp = students.length ? Math.round(xpSum / students.length) : 0;
+
+      const topBlockages = allComps
+        .map(c => ({ label: c.label, count: orangeCounts[c.id] }))
+        .filter(x => x.count > 0)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 3);
+
+      const topBlockText = topBlockages.length
+        ? topBlockages.map(b => `${b.label} (${b.count})`).join(" · ")
+        : "Aucun blocage orange détecté";
+
+      const headerCols = state.islands.map(i => `<th>${escapeHtml(i.label)}</th>`).join("");
+      const rows = students.map(p => {
+        const name = getDisplayName(p.code_eleve);
+        const sMap = idx[p.code_eleve] || {};
+        const islandCells = state.islands.map(isl => {
+          const counts = [0, 0, 0, 0, 0];
+          isl.competences.forEach(c => {
+            const lvl = sMap[c.id] ? Number(sMap[c.id].niveau) : 0;
+            counts[Math.max(0, Math.min(4, lvl))]++;
+          });
+          const total = isl.competences.length || 1;
+          const mastered = counts[3] + counts[4];
+          return `
+            <td>
+              <div class="seg-bar" title="0:${counts[0]} | 1:${counts[1]} | 2:${counts[2]} | 3:${counts[3]} | 4:${counts[4]}">
+                ${counts.map((n, lvl) => n ? `<div class="seg-${lvl}" style="width:${(n / total) * 100}%"></div>` : "").join("")}
+              </div>
+              <span class="muted" style="font-size:0.78rem;">${mastered}/${isl.competences.length} maîtrisées</span>
+            </td>`;
+        }).join("");
+
+        return `
+          <tr class="clickable" data-code="${escapeHtml(p.code_eleve)}">
+            <td class="sticky-col">
+              <strong>${escapeHtml(p.code_eleve)}</strong>
+              ${name ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(name)}</div>` : ""}
+            </td>
+            <td>${escapeHtml(getStudentClass(p))}</td>
+            <td><strong>${Number(p.xp_total || 0)}</strong> XP</td>
+            <td>${formatDate(p.derniere_activite)}</td>
+            ${islandCells}
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Élèves affichés</div>
+            <div class="kpi-value">${students.length}</div>
+            <div class="kpi-sub">sur ${state.profils.length} profils enregistrés</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Maîtrise moyenne</div>
+            <div class="kpi-value">${avgMastery}%</div>
+            <div class="kpi-sub">niveaux 3 (Vert) et 4 (Or)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">XP moyen</div>
+            <div class="kpi-value">${avgXp}</div>
+            <div class="kpi-sub">points cumulés</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Priorités (Orange)</div>
+            <div class="kpi-value" style="font-size:1rem; font-weight:700; margin-top:8px;">${escapeHtml(topBlockText)}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Bilan global par élève et par île</h2>
+            <span class="muted" style="font-size:0.82rem;">Cliquez sur un élève pour ouvrir sa fiche détaillée</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sticky-col">Élève</th>
+                  <th>Classe</th>
+                  <th>XP</th>
+                  <th>Dernière activité</th>
+                  ${headerCols}
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || `<tr><td colspan="10" class="text-center muted">Aucun élève ne correspond aux filtres.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderIslandView(island, students, idx) {
+      let displayedStudents = students;
+      if (state.needOnlyCompId) {
+        displayedStudents = students.filter(p => {
+          const rec = (idx[p.code_eleve] || {})[state.needOnlyCompId];
+          const lvl = rec ? Number(rec.niveau) : 0;
+          return lvl === 0 || lvl === 1;
+        });
+      }
+
+      const compHeaders = island.competences.map(c => {
+        const isActive = state.needOnlyCompId === c.id;
+        return `
+          <th class="text-center">
+            <div>${escapeHtml(c.label)}</div>
+            <button type="button" class="btn ${isActive ? "btn-active" : ""}"
+              style="padding:2px 6px; font-size:0.7rem; margin-top:4px;"
+              data-need-comp="${escapeHtml(c.id)}"
+              title="Isoler les élèves bloqués (niveau 0 ou 1)">
+              ${isActive ? "Tout afficher" : "Besoin (0–1)"}
+            </button>
+          </th>`;
+      }).join("");
+
+      const summaryRow = island.competences.map(c => {
+        let mastered = 0;
+        let orange = 0;
+        for (const p of students) {
+          const rec = (idx[p.code_eleve] || {})[c.id];
+          const lvl = rec ? Number(rec.niveau) : 0;
+          if (lvl >= 3) mastered++;
+          if (lvl === 1) orange++;
+        }
+        const pct = students.length ? Math.round((mastered / students.length) * 100) : 0;
+        return `
+          <td class="text-center" style="background:#f8fafc;">
+            <strong>${pct}%</strong>
+            <div class="muted" style="font-size:0.74rem;">${orange} orange</div>
+          </td>`;
+      }).join("");
+
+      const rows = displayedStudents.map(p => {
+        const name = getDisplayName(p.code_eleve);
+        const sMap = idx[p.code_eleve] || {};
+        const cells = island.competences.map(c => {
+          const rec = sMap[c.id];
+          const lvl = rec ? Number(rec.niveau) : 0;
+          const title = rec
+            ? `${LEVEL_LABELS[lvl]} | Meilleure série : ${rec.meilleur_serie ?? 0} | MàJ : ${formatDate(rec.updated_at)}`
+            : `Verrouillé (aucune donnée)`;
+          return `<td class="text-center"><span class="cell-lvl lvl-${lvl}" title="${escapeHtml(title)}">${lvl}</span></td>`;
+        }).join("");
+
+        return `
+          <tr>
+            <td class="sticky-col student-cell" style="cursor:pointer;" data-code="${escapeHtml(p.code_eleve)}">
+              <strong>${escapeHtml(p.code_eleve)}</strong>
+              ${name ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(name)}</div>` : ""}
+            </td>
+            <td>${escapeHtml(getStudentClass(p))}</td>
+            ${cells}
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="card">
+          <div class="card-header">
+            <h2>${escapeHtml(island.label)} — Matrice de maîtrise</h2>
+            <span class="muted" style="font-size:0.82rem;">
+              ${state.needOnlyCompId ? `Filtre actif : élèves à 0 ou 1 (${displayedStudents.length}/${students.length})` : `${island.competences.length} compétences détectées`}
+            </span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="sticky-col">Élève</th>
+                  <th>Classe</th>
+                  ${compHeaders}
+                </tr>
+                <tr>
+                  <th class="sticky-col" colspan="2" style="background:#f8fafc;">Synthèse classe (% Vert/Or)</th>
+                  ${summaryRow}
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || `<tr><td colspan="${island.competences.length + 2}" class="text-center muted">Aucun élève affiché.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function openDrawer(code, idx) {
+      const profil = state.profils.find(p => p.code_eleve === code);
+      if (!profil) return;
+      const name = getDisplayName(code);
+      document.getElementById("drawerTitle").textContent = name ? `${name} (${code})` : code;
+      document.getElementById("drawerSub").textContent =
+        `${getStudentClass(profil)} · ${Number(profil.xp_total || 0)} XP · Dernière activité : ${formatDate(profil.derniere_activite)}`;
+
+      const sMap = idx[code] || {};
+      const allComps = state.islands.flatMap(i => i.competences);
+      const priorities = allComps.filter(c => {
+        const lvl = sMap[c.id] ? Number(sMap[c.id].niveau) : 0;
+        return lvl === 1;
+      });
+      const history = state.historique.filter(h => h.code_eleve === code).slice(0, 12);
+
+      const body = document.getElementById("drawerBody");
+      body.innerHTML = `
+        <h3 style="margin:0 0 6px; font-size:0.95rem;">Priorités à travailler (Orange)</h3>
+        ${priorities.length
+          ? `<ul class="mini-list">${priorities.map(c => `<li><span>${escapeHtml(c.label)}</span><span class="cell-lvl lvl-1" style="width:22px;height:22px;font-size:0.75rem;">1</span></li>`).join("")}</ul>`
+          : `<p class="muted" style="font-size:0.86rem;">Aucune compétence actuellement en orange.</p>`}
+
+        <h3 style="margin:16px 0 6px; font-size:0.95rem;">Dernières séries (historique)</h3>
+        ${history.length
+          ? `<ul class="mini-list">${history.map(h => `
+              <li>
+                <div>
+                  <strong>${escapeHtml(h.competence_id)}</strong>
+                  <div class="muted" style="font-size:0.78rem;">${formatDate(h.created_at)} · ${h.temps_sec ?? "?"} s</div>
+                </div>
+                <span class="badge">${h.score}/${h.total}</span>
+              </li>`).join("")}</ul>`
+          : `<p class="muted" style="font-size:0.86rem;">Aucun historique disponible pour cet élève.</p>`}
+      `;
+
+      document.getElementById("drawerBackdrop").style.display = "block";
+      document.getElementById("studentDrawer").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop").style.display = "none";
+      document.getElementById("studentDrawer").classList.remove("open");
+    }
+
+    /* =====================================================================
+       7. EXPORT CSV
+       ===================================================================== */
+    function exportCurrentCsv() {
+      const students = getFilteredStudents();
+      const idx = buildMaitriseIndex();
+      const allComps = state.islands.flatMap(i => i.competences);
+
+      const headers = ["code_eleve"];
+      if (!state.hideNames && Object.keys(state.csvMap).length > 0) headers.push("nom", "prenom");
+      headers.push("classe", "xp_total", "derniere_activite", ...allComps.map(c => c.id));
+
+      const lines = [headers.join(";")];
+      for (const p of students) {
+        const meta = getStudentMeta(p.code_eleve);
+        const sMap = idx[p.code_eleve] || {};
+        const row = [p.code_eleve];
+        if (!state.hideNames && Object.keys(state.csvMap).length > 0) {
+          row.push(meta ? meta.nom : "", meta ? meta.prenom : "");
+        }
+        row.push(
+          getStudentClass(p),
+          p.xp_total || 0,
+          formatDate(p.derniere_activite),
+          ...allComps.map(c => (sMap[c.id] ? sMap[c.id].niveau : 0))
+        );
+        lines.push(row.join(";"));
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bilan_automatismes_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       8. ÉVÉNEMENTS & UTILITAIRES UI
+       ===================================================================== */
+    function showApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      const badge = document.getElementById("modeBadge");
+      if (state.demoMode) {
+        badge.className = "badge badge-amber";
+        badge.textContent = "Mode Démo";
+      } else {
+        badge.className = "badge badge-green";
+        badge.textContent = "Supabase Connecté";
+      }
+      loadAllData();
+    }
+
+    function showGlobalError(msg) {
+      const el = document.getElementById("globalError");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+    function hideGlobalError() {
+      document.getElementById("globalError").style.display = "none";
+    }
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginError");
+      errEl.style.display = "none";
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "Connexion...";
+      try {
+        const token = await signInWithSupabase(
+          document.getElementById("emailInput").value.trim(),
+          document.getElementById("passwordInput").value
+        );
+        state.demoMode = false;
+        state.accessToken = token;
+        sessionStorage.setItem(SESSION_KEYS.TOKEN, token);
+        showApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Se connecter";
+      }
+    });
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      state.demoMode = true;
+      showApp();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEYS.TOKEN);
+      sessionStorage.removeItem(SESSION_KEYS.CSV_MAP);
+      state.accessToken = "";
+      state.csvMap = {};
+      state.demoMode = false;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    });
+
+    document.getElementById("importCsvBtn").addEventListener("click", () => {
+      document.getElementById("csvInput").click();
+    });
+
+    document.getElementById("csvInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.csvMap = parseCsvFile(String(ev.target.result || ""));
+        sessionStorage.setItem(SESSION_KEYS.CSV_MAP, JSON.stringify(state.csvMap));
+        updateClassDropdown();
+        updateCsvUI();
+        renderActiveTab();
+      };
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    });
+
+    document.getElementById("toggleNamesBtn").addEventListener("click", () => {
+      state.hideNames = !state.hideNames;
+      updateCsvUI();
+      renderActiveTab();
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadAllData);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCurrentCsv);
+    document.getElementById("classFilter").addEventListener("change", renderActiveTab);
+    document.getElementById("periodFilter").addEventListener("change", renderActiveTab);
+    document.getElementById("searchInput").addEventListener("input", renderActiveTab);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    // Reconnexion automatique si un JWT est déjà présent dans la session
+    if (state.accessToken) {
+      showApp();
+    }
+  </script>
+</body>
+</html>
