@@ -394,14 +394,16 @@
     </div>
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
+  <script type="module">
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./js/storage/supabase_config.js";
 
   <script>
-    /* =====================================================================
-       1. CONFIGURATION UNIQUE
+   /* =====================================================================
+       1. CONFIGURATION (importée depuis ./js/storage/supabase_config.js)
        ===================================================================== */
     const CONFIG = {
-      SUPABASE_URL: "https://VOTRE_PROJET.supabase.co",
-      SUPABASE_ANON_KEY: "sb_publishable_VOTRE_CLE",
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
       ISLAND_LABELS: {
         ile1: "Île 1 · Nombres",
         ile_puissances: "Île 3 · Puissances",
@@ -411,7 +413,6 @@
       },
       ISLAND_ORDER: ["ile1", "ile_puissances", "ile4", "ile_litteral", "ile7"]
     };
-
     const SESSION_KEYS = {
       TOKEN: "auto_prof_jwt",
       CSV_MAP: "auto_prof_csv_map"
