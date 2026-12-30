@@ -14,11 +14,11 @@
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --lvl-0: #cbd5e1; /* Verrouillé */
-      --lvl-1: #f97316; /* À travailler */
-      --lvl-2: #3b82f6; /* En cours */
-      --lvl-3: #10b981; /* Maîtrisé */
-      --lvl-4: #eab308; /* Expert */
+      --lvl-0: #cbd5e1;
+      --lvl-1: #f97316;
+      --lvl-2: #3b82f6;
+      --lvl-3: #10b981;
+      --lvl-4: #eab308;
       --radius: 10px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
@@ -32,7 +32,6 @@
       line-height: 1.4;
     }
 
-    /* Écran de connexion */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -75,14 +74,9 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
     .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
     .btn-danger:hover { background: #fee2e2; }
@@ -99,14 +93,8 @@
       margin-bottom: 12px;
       display: none;
     }
-    .divider {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin: 14px 0;
-    }
+    .divider { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 14px 0; }
 
-    /* En-tête fixe */
     .topbar {
       position: sticky;
       top: 0;
@@ -123,13 +111,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.05rem;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
     .badge {
       font-size: 0.72rem;
       font-weight: 700;
@@ -141,24 +123,16 @@
     .badge-green { background: #dcfce7; color: #166534; }
     .badge-amber { background: #fef3c7; color: #92400e; }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .controls select,
-    .controls input[type="search"] {
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .controls select, .controls input[type="search"] {
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 0.88rem;
       background: var(--surface);
     }
-    .controls input[type="search"] { min-width: 200px; }
+    .controls input[type="search"] { min-width: 210px; }
 
-    /* Onglets */
     .tabs {
       display: flex;
       gap: 6px;
@@ -188,8 +162,7 @@
       top: 1px;
     }
 
-    /* Contenu principal */
-    main { padding: 20px; max-width: 1440px; margin: 0 auto; }
+    main { padding: 20px; max-width: 1480px; margin: 0 auto; }
 
     .kpi-grid {
       display: grid;
@@ -227,20 +200,12 @@
     .card-header h2 { margin: 0; font-size: 1rem; }
 
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    th, td {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th {
       background: var(--surface-alt);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #334155;
       white-space: nowrap;
     }
@@ -254,7 +219,6 @@
     }
     th.sticky-col { background: var(--surface-alt); z-index: 3; }
 
-    /* Barres segmentées */
     .seg-bar {
       display: flex;
       height: 10px;
@@ -270,37 +234,30 @@
     .seg-3 { background: var(--lvl-3); }
     .seg-4 { background: var(--lvl-4); }
 
-    /* Pastilles 0-4 */
     .cell-lvl {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      min-width: 34px;
+      padding: 3px 6px;
       border-radius: 7px;
       font-weight: 800;
       font-size: 0.82rem;
       color: #fff;
       cursor: help;
     }
+    .cell-sub { font-size: 0.65rem; font-weight: 600; opacity: 0.92; }
     .lvl-0 { background: var(--lvl-0); color: #334155; }
     .lvl-1 { background: var(--lvl-1); }
     .lvl-2 { background: var(--lvl-2); }
     .lvl-3 { background: var(--lvl-3); }
     .lvl-4 { background: var(--lvl-4); color: #422006; }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      align-items: center;
-    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.8rem; color: var(--muted); align-items: center; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
-    /* Tiroir latéral fiche élève */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -312,7 +269,7 @@
       position: fixed;
       top: 0;
       right: 0;
-      width: min(460px, 100vw);
+      width: min(480px, 100vw);
       height: 100vh;
       background: var(--surface);
       box-shadow: -8px 0 30px rgba(15, 23, 42, 0.15);
@@ -330,19 +287,16 @@
       justify-content: space-between;
       align-items: center;
     }
-    .drawer-body {
-      padding: 16px 20px;
-      overflow-y: auto;
-      flex: 1;
-    }
+    .drawer-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
     .mini-list { list-style: none; padding: 0; margin: 8px 0 18px; }
     .mini-list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 0;
+      gap: 10px;
+      padding: 8px 0;
       border-bottom: 1px dashed var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .hidden { display: none !important; }
@@ -358,11 +312,11 @@
 </head>
 <body>
 
-  <!-- ÉCRAN DE CONNEXION -->
+  <!-- CONNEXION -->
   <section id="loginView" class="login-wrapper">
     <div class="login-card">
       <h1>Espace Prof — Automatismes</h1>
-      <p>Connectez-vous avec votre compte enseignant Supabase pour consulter les bilans de maîtrise.</p>
+      <p>Connectez-vous avec votre compte enseignant Supabase pour consulter les tables <code>auto_profils</code> et <code>auto_maitrise</code>.</p>
       <div id="loginError" class="error-msg"></div>
       <form id="loginForm">
         <div class="field">
@@ -376,11 +330,11 @@
         <button type="submit" class="btn btn-primary w-100" id="loginBtn">Se connecter</button>
       </form>
       <div class="divider">— ou —</div>
-      <button type="button" class="btn w-100" id="demoBtn">Tester avec des données de démo</button>
+      <button type="button" class="btn w-100" id="demoBtn">Tester avec un aperçu de démo</button>
     </div>
   </section>
 
-  <!-- APPLICATION PRINCIPALE -->
+  <!-- TABLEAU DE BORD -->
   <div id="appView" class="hidden">
     <header class="topbar">
       <div class="topbar-row">
@@ -411,7 +365,7 @@
         </select>
         <input type="search" id="searchInput" placeholder="Rechercher un code ou un nom..." />
         <div class="legend" style="margin-left:auto;">
-          <span class="legend-item"><span class="legend-dot lvl-0"></span>0 Verrouillé</span>
+          <span class="legend-item"><span class="legend-dot lvl-0"></span>0 Non commencé</span>
           <span class="legend-item"><span class="legend-dot lvl-1"></span>1 À travailler</span>
           <span class="legend-item"><span class="legend-dot lvl-2"></span>2 En cours</span>
           <span class="legend-item"><span class="legend-dot lvl-3"></span>3 Maîtrisé</span>
@@ -428,7 +382,7 @@
     </main>
   </div>
 
-  <!-- TIROIR LATÉRAL : FICHE ÉLÈVE -->
+  <!-- FICHE ÉLÈVE -->
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="studentDrawer" class="drawer" aria-label="Fiche élève">
     <div class="drawer-header">
@@ -443,22 +397,19 @@
 
   <script>
     /* =====================================================================
-       1. CONFIGURATION UNIQUE (à adapter avec votre projet Supabase)
+       1. CONFIGURATION UNIQUE
        ===================================================================== */
     const CONFIG = {
       SUPABASE_URL: "https://VOTRE_PROJET.supabase.co",
       SUPABASE_ANON_KEY: "sb_publishable_VOTRE_CLE",
-      // Libellés optionnels pour embellir les onglets détectés automatiquement
       ISLAND_LABELS: {
-        ile1: "Île 1 · Entiers & Décimaux",
-        ile2: "Île 2 · Fractions",
-        ile3: "Île 3 · Puissances",
-        ile4: "Île 4 · Proportions & Évolutions",
-        ile5: "Île 5 · Calcul littéral",
-        ile6: "Île 6 · Équations",
-        ile7: "Île 7 · Fonctions & Courbes",
-        ile8: "Île 8 · Géométrie & Grandeurs"
-      }
+        ile1: "Île 1 · Nombres",
+        ile_puissances: "Île 3 · Puissances",
+        ile4: "Île 4 · Proportions",
+        ile_litteral: "Île 5 · Calcul littéral",
+        ile7: "Île 7 · Fonctions"
+      },
+      ISLAND_ORDER: ["ile1", "ile_puissances", "ile4", "ile_litteral", "ile7"]
     };
 
     const SESSION_KEYS = {
@@ -466,8 +417,8 @@
       CSV_MAP: "auto_prof_csv_map"
     };
 
-    const LEVEL_LABELS = {
-      0: "Verrouillé",
+    const STATUS_LABELS = {
+      0: "Non commencé",
       1: "À travailler",
       2: "En cours",
       3: "Maîtrisé",
@@ -475,7 +426,7 @@
     };
 
     /* =====================================================================
-       2. ÉTAT DE L'APPLICATION
+       2. ÉTAT
        ===================================================================== */
     const state = {
       demoMode: false,
@@ -483,11 +434,10 @@
       csvMap: loadCsvFromSession(),
       hideNames: false,
       activeTab: "global",
-      needOnlyCompId: "", // filtre "Groupes de besoin" dans un onglet d'île
+      needOnlySkillKey: "",
       profils: [],
       maitrise: [],
-      historique: [],
-      islands: [] // détecté automatiquement : [{ id, label, competences: [{ id, label }] }]
+      islands: [] // [{ id, label, skills: [{ key, skill_id, label }] }]
     };
 
     function loadCsvFromSession() {
@@ -499,7 +449,7 @@
     }
 
     /* =====================================================================
-       3. AUTHENTIFICATION & APPELS SUPABASE
+       3. SUPABASE AUTH & LECTURE
        ===================================================================== */
     function isConfigured() {
       return (
@@ -511,7 +461,7 @@
 
     async function signInWithSupabase(email, password) {
       if (!isConfigured()) {
-        throw new Error("Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans le bloc CONFIG en haut de prof.html.");
+        throw new Error("Renseignez SUPABASE_URL et SUPABASE_ANON_KEY dans le bloc CONFIG en haut de prof.html.");
       }
       const res = await fetch(`${CONFIG.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
         method: "POST",
@@ -529,8 +479,7 @@
     }
 
     async function fetchTable(tableName, query = "") {
-      const url = `${CONFIG.SUPABASE_URL}/rest/v1/${tableName}${query}`;
-      const res = await fetch(url, {
+      const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/${tableName}${query}`, {
         headers: {
           "apikey": CONFIG.SUPABASE_ANON_KEY,
           "Authorization": `Bearer ${state.accessToken}`
@@ -553,14 +502,12 @@
         return;
       }
       try {
-        const [profils, maitrise, historique] = await Promise.all([
+        const [profils, maitrise] = await Promise.all([
           fetchTable("auto_profils", "?select=*&order=code_eleve.asc"),
-          fetchTable("auto_maitrise", "?select=*"),
-          fetchTable("auto_historique", "?select=*&order=created_at.desc&limit=500").catch(() => [])
+          fetchTable("auto_maitrise", "?select=*")
         ]);
         state.profils = profils;
         state.maitrise = maitrise;
-        state.historique = historique;
         afterDataLoaded();
       } catch (err) {
         showGlobalError(err.message);
@@ -568,75 +515,64 @@
     }
 
     function loadDemoData() {
-      const now = Date.now();
-      const day = 86400000;
       state.profils = [
-        { code_eleve: "2D-101", classe: "2nde A", xp_total: 420, derniere_activite: new Date(now - 1 * day).toISOString() },
-        { code_eleve: "2D-102", classe: "2nde A", xp_total: 690, derniere_activite: new Date(now - 2 * day).toISOString() },
-        { code_eleve: "2D-103", classe: "2nde A", xp_total: 180, derniere_activite: new Date(now - 12 * day).toISOString() },
-        { code_eleve: "1SP-201", classe: "1re Spé", xp_total: 910, derniere_activite: new Date(now - 0.5 * day).toISOString() },
-        { code_eleve: "1SP-202", classe: "1re Spé", xp_total: 510, derniere_activite: new Date(now - 4 * day).toISOString() }
+        { id: "p1", code_eleve: "1GEN-007", classe: "1re Générale", last_seen_at: new Date().toISOString() },
+        { id: "p2", code_eleve: "2D-238", classe: "2nde", last_seen_at: new Date(Date.now() - 86400000 * 2).toISOString() }
       ];
-      const comps = [
-        "ile1_addition_relatifs", "ile1_priorites_calcul", "ile1_multiplication_decimaux",
-        "ile4_coeff_decimal", "ile4_taux_evolution", "ile4_part_pourcentage",
-        "ile5_developper_simple", "ile5_reduire_expression", "ile5_factoriser_simple"
-      ];
-      const matrix = {
-        "2D-101": [3, 2, 3, 2, 1, 3, 1, 0, 0],
-        "2D-102": [4, 3, 4, 3, 3, 3, 2, 2, 1],
-        "2D-103": [1, 1, 2, 1, 0, 1, 0, 0, 0],
-        "1SP-201": [4, 4, 4, 4, 3, 4, 3, 3, 2],
-        "1SP-202": [3, 3, 3, 2, 1, 2, 2, 1, 1]
-      };
-      state.maitrise = [];
-      for (const [code, levels] of Object.entries(matrix)) {
-        comps.forEach((cid, i) => {
-          state.maitrise.push({
-            code_eleve: code,
-            competence_id: cid,
-            niveau: levels[i],
-            meilleur_serie: levels[i] * 2 + (i % 2),
-            updated_at: new Date(now - (i + 1) * day).toISOString()
-          });
-        });
-      }
-      state.historique = [
-        { code_eleve: "2D-101", competence_id: "ile4_taux_evolution", score: 2, total: 5, temps_sec: 140, created_at: new Date(now - 1 * day).toISOString() },
-        { code_eleve: "2D-102", competence_id: "ile4_coeff_decimal", score: 5, total: 5, temps_sec: 85, created_at: new Date(now - 2 * day).toISOString() },
-        { code_eleve: "1SP-201", competence_id: "ile5_developper_simple", score: 8, total: 10, temps_sec: 190, created_at: new Date(now - 0.5 * day).toISOString() }
+      state.maitrise = [
+        { profil_id: "p1", island_id: "ile1", skill_id: "num_1a", status: 4, sub_level: 5, streak_in_level: 0, max_reached_level: 5, avg_time_ms: 4335, lightning_count: 28, updated_at: new Date().toISOString() },
+        { profil_id: "p1", island_id: "ile_puissances", skill_id: "puis_inv", status: 3, sub_level: 4, streak_in_level: 0, max_reached_level: 4, avg_time_ms: 7577, lightning_count: 6, updated_at: new Date().toISOString() },
+        { profil_id: "p2", island_id: "ile4", skill_id: "p4_cm_base", status: 2, sub_level: 3, streak_in_level: 1, max_reached_level: 3, avg_time_ms: 8754, lightning_count: 3, updated_at: new Date().toISOString() }
       ];
     }
 
     /* =====================================================================
        4. DÉTECTION AUTOMATIQUE DES ÎLES & COMPÉTENCES
        ===================================================================== */
-    function detectIslands(maitriseRows) {
+    function formatSkillLabel(skillId) {
+      return skillId
+        .replace(/^(num|puis|p4|lit)_/i, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/^./, c => c.toUpperCase());
+    }
+
+    function detectIslands(rows) {
       const map = new Map();
-      const compSet = new Set(maitriseRows.map(r => r.competence_id).filter(Boolean));
-      const sortedIds = Array.from(compSet).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
-
-      for (const compId of sortedIds) {
-        // Prend le premier segment avant "_" ou "-" comme identifiant d'île
-        const parts = compId.split(/[_-]/);
-        const islandId = parts.length > 1 ? parts[0].toLowerCase() : "autres";
-        const rawLabel = parts.length > 1 ? parts.slice(1).join(" ") : compId;
-        const compLabel = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
-
-        if (!map.has(islandId)) {
-          const prettyIsland =
-            CONFIG.ISLAND_LABELS[islandId] ||
-            islandId.replace(/^ile(\d+)$/i, "Île $1").replace(/^./, c => c.toUpperCase());
-          map.set(islandId, { id: islandId, label: prettyIsland, competences: [] });
+      for (const r of rows) {
+        if (!r.island_id || !r.skill_id) continue;
+        if (!map.has(r.island_id)) {
+          const pretty = CONFIG.ISLAND_LABELS[r.island_id] ||
+            r.island_id.replace(/^ile[_-]?/i, "Île ").replace(/[_-]+/g, " ");
+          map.set(r.island_id, { id: r.island_id, label: pretty, skillsMap: new Map() });
         }
-        map.get(islandId).competences.push({ id: compId, label: compLabel });
+        const entry = map.get(r.island_id);
+        if (!entry.skillsMap.has(r.skill_id)) {
+          entry.skillsMap.set(r.skill_id, {
+            key: `${r.island_id}::${r.skill_id}`,
+            skill_id: r.skill_id,
+            label: formatSkillLabel(r.skill_id)
+          });
+        }
       }
 
-      return Array.from(map.values()).sort((a, b) => a.id.localeCompare(b.id, "fr", { numeric: true }));
+      const islands = Array.from(map.values()).map(i => ({
+        id: i.id,
+        label: i.label,
+        skills: Array.from(i.skillsMap.values()).sort((a, b) => a.skill_id.localeCompare(b.skill_id, "fr", { numeric: true }))
+      }));
+
+      return islands.sort((a, b) => {
+        const ia = CONFIG.ISLAND_ORDER.indexOf(a.id);
+        const ib = CONFIG.ISLAND_ORDER.indexOf(b.id);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.label.localeCompare(b.label, "fr", { numeric: true });
+      });
     }
 
     /* =====================================================================
-       5. UTILITAIRES CSV & FILTRAGE
+       5. CSV LOCAL & FILTRAGE
        ===================================================================== */
     function parseCsvFile(text) {
       const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim());
@@ -644,7 +580,6 @@
       for (let i = 0; i < lines.length; i++) {
         const cols = lines[i].split(";").map(c => c.trim());
         if (cols.length < 2) continue;
-        // Ignorer l'en-tête éventuel
         if (i === 0 && cols[0].toLowerCase().includes("code")) continue;
         const [code, nom = "", prenom = "", classe = ""] = cols;
         if (!code) continue;
@@ -656,36 +591,30 @@
     function getStudentMeta(code) {
       return state.csvMap[(code || "").toUpperCase()] || null;
     }
-
     function getDisplayName(code) {
       if (state.hideNames) return "";
-      const meta = getStudentMeta(code);
-      if (!meta) return "";
-      return `${meta.nom} ${meta.prenom}`.trim();
+      const m = getStudentMeta(code);
+      return m ? `${m.nom} ${m.prenom}`.trim() : "";
     }
-
     function getStudentClass(profil) {
-      const meta = getStudentMeta(profil.code_eleve);
-      return (meta && meta.classe) || profil.classe || "Non classé";
+      const m = getStudentMeta(profil.code_eleve);
+      return (m && m.classe) || profil.classe || "Non classé";
     }
 
     function getFilteredStudents() {
-      const selectedClass = document.getElementById("classFilter").value;
+      const clsFilter = document.getElementById("classFilter").value;
       const periodDays = document.getElementById("periodFilter").value;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const now = Date.now();
 
       return state.profils.filter(p => {
-        const cls = getStudentClass(p);
-        if (selectedClass && cls !== selectedClass) return false;
-
-        if (periodDays !== "all" && p.derniere_activite) {
-          const ageDays = (now - new Date(p.derniere_activite).getTime()) / 86400000;
+        if (clsFilter && getStudentClass(p) !== clsFilter) return false;
+        if (periodDays !== "all" && p.last_seen_at) {
+          const ageDays = (now - new Date(p.last_seen_at).getTime()) / 86400000;
           if (ageDays > Number(periodDays)) return false;
         }
-
         if (q) {
-          const codeMatch = p.code_eleve.toLowerCase().includes(q);
+          const codeMatch = (p.code_eleve || "").toLowerCase().includes(q);
           const nameMatch = getDisplayName(p.code_eleve).toLowerCase().includes(q);
           if (!codeMatch && !nameMatch) return false;
         }
@@ -693,11 +622,12 @@
       });
     }
 
-    function buildMaitriseIndex() {
+    function buildIndex() {
+      // Index par profil_id -> "island_id::skill_id" -> row
       const idx = {};
-      for (const row of state.maitrise) {
-        if (!idx[row.code_eleve]) idx[row.code_eleve] = {};
-        idx[row.code_eleve][row.competence_id] = row;
+      for (const r of state.maitrise) {
+        if (!idx[r.profil_id]) idx[r.profil_id] = {};
+        idx[r.profil_id][`${r.island_id}::${r.skill_id}`] = r;
       }
       return idx;
     }
@@ -708,8 +638,13 @@
       return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fr-FR");
     }
 
+    function formatSec(ms) {
+      if (ms == null || Number.isNaN(Number(ms))) return "—";
+      return `${(Number(ms) / 1000).toFixed(1)} s`;
+    }
+
     /* =====================================================================
-       6. RENDU DE L'INTERFACE
+       6. RENDU
        ===================================================================== */
     function afterDataLoaded() {
       state.islands = detectIslands(state.maitrise);
@@ -749,18 +684,17 @@
       const bar = document.getElementById("tabsBar");
       const items = [
         { id: "global", label: "Bilan Global" },
-        ...state.islands.map(i => ({ id: i.id, label: i.label }))
+        ...state.islands.map(i => ({ id: i.id, label: `${i.label} (${i.skills.length})` }))
       ];
       bar.innerHTML = items.map(t => `
         <button class="tab-btn ${state.activeTab === t.id ? "active" : ""}" data-tab="${escapeHtml(t.id)}">
           ${escapeHtml(t.label)}
         </button>
       `).join("");
-
       bar.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           state.activeTab = btn.dataset.tab;
-          state.needOnlyCompId = "";
+          state.needOnlySkillKey = "";
           renderTabs();
           renderActiveTab();
         });
@@ -770,12 +704,12 @@
     function renderActiveTab() {
       const container = document.getElementById("tabContent");
       const students = getFilteredStudents();
-      const idx = buildMaitriseIndex();
+      const idx = buildIndex();
 
       if (state.activeTab === "global") {
         container.innerHTML = renderGlobalView(students, idx);
-        container.querySelectorAll("tr[data-code]").forEach(tr => {
-          tr.addEventListener("click", () => openDrawer(tr.dataset.code, idx));
+        container.querySelectorAll("tr[data-pid]").forEach(tr => {
+          tr.addEventListener("click", () => openDrawer(tr.dataset.pid, idx));
         });
       } else {
         const island = state.islands.find(i => i.id === state.activeTab);
@@ -784,80 +718,76 @@
           return;
         }
         container.innerHTML = renderIslandView(island, students, idx);
-        container.querySelectorAll("button[data-need-comp]").forEach(btn => {
+        container.querySelectorAll("button[data-need-skill]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const cid = btn.dataset.needComp;
-            state.needOnlyCompId = state.needOnlyCompId === cid ? "" : cid;
+            const k = btn.dataset.needSkill;
+            state.needOnlySkillKey = state.needOnlySkillKey === k ? "" : k;
             renderActiveTab();
           });
         });
-        container.querySelectorAll("td.student-cell[data-code]").forEach(td => {
-          td.addEventListener("click", () => openDrawer(td.dataset.code, idx));
+        container.querySelectorAll("td.student-cell[data-pid]").forEach(td => {
+          td.addEventListener("click", () => openDrawer(td.dataset.pid, idx));
         });
       }
     }
 
     function renderGlobalView(students, idx) {
-      const allComps = state.islands.flatMap(i => i.competences);
-      let totalMastered = 0;
-      let totalSlots = students.length * allComps.length;
-      let xpSum = 0;
-      const orangeCounts = {};
-      allComps.forEach(c => { orangeCounts[c.id] = 0; });
+      const allSkills = state.islands.flatMap(i => i.skills);
+      let masteredTotal = 0;
+      let totalLightnings = 0;
+      let totalSlots = students.length * allSkills.length;
+      const timeValues = [];
 
       for (const p of students) {
-        xpSum += Number(p.xp_total || 0);
-        const sMap = idx[p.code_eleve] || {};
-        for (const c of allComps) {
-          const lvl = sMap[c.id] ? Number(sMap[c.id].niveau) : 0;
-          if (lvl >= 3) totalMastered++;
-          if (lvl === 1) orangeCounts[c.id]++;
+        const sMap = idx[p.id] || {};
+        for (const sk of allSkills) {
+          const rec = sMap[sk.key];
+          if (!rec) continue;
+          if (Number(rec.status) >= 3) masteredTotal++;
+          totalLightnings += Number(rec.lightning_count || 0);
+          if (rec.avg_time_ms) timeValues.push(Number(rec.avg_time_ms));
         }
       }
 
-      const avgMastery = totalSlots ? Math.round((totalMastered / totalSlots) * 100) : 0;
-      const avgXp = students.length ? Math.round(xpSum / students.length) : 0;
-
-      const topBlockages = allComps
-        .map(c => ({ label: c.label, count: orangeCounts[c.id] }))
-        .filter(x => x.count > 0)
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 3);
-
-      const topBlockText = topBlockages.length
-        ? topBlockages.map(b => `${b.label} (${b.count})`).join(" · ")
-        : "Aucun blocage orange détecté";
+      const masteryPct = totalSlots ? Math.round((masteredTotal / totalSlots) * 100) : 0;
+      const avgTime = timeValues.length
+        ? formatSec(timeValues.reduce((a, b) => a + b, 0) / timeValues.length)
+        : "—";
 
       const headerCols = state.islands.map(i => `<th>${escapeHtml(i.label)}</th>`).join("");
       const rows = students.map(p => {
         const name = getDisplayName(p.code_eleve);
-        const sMap = idx[p.code_eleve] || {};
+        const sMap = idx[p.id] || {};
+        let studentLightnings = 0;
+
         const islandCells = state.islands.map(isl => {
           const counts = [0, 0, 0, 0, 0];
-          isl.competences.forEach(c => {
-            const lvl = sMap[c.id] ? Number(sMap[c.id].niveau) : 0;
-            counts[Math.max(0, Math.min(4, lvl))]++;
+          isl.skills.forEach(sk => {
+            const rec = sMap[sk.key];
+            const st = rec ? Number(rec.status) : 0;
+            if (rec) studentLightnings += Number(rec.lightning_count || 0);
+            counts[Math.max(0, Math.min(4, st))]++;
           });
-          const total = isl.competences.length || 1;
+          const total = isl.skills.length || 1;
           const mastered = counts[3] + counts[4];
           return `
             <td>
               <div class="seg-bar" title="0:${counts[0]} | 1:${counts[1]} | 2:${counts[2]} | 3:${counts[3]} | 4:${counts[4]}">
-                ${counts.map((n, lvl) => n ? `<div class="seg-${lvl}" style="width:${(n / total) * 100}%"></div>` : "").join("")}
+                ${counts.map((n, st) => n ? `<div class="seg-${st}" style="width:${(n / total) * 100}%"></div>` : "").join("")}
               </div>
-              <span class="muted" style="font-size:0.78rem;">${mastered}/${isl.competences.length} maîtrisées</span>
+              <span class="muted" style="font-size:0.78rem;">${mastered}/${isl.skills.length} maîtrisées</span>
             </td>`;
         }).join("");
 
         return `
-          <tr class="clickable" data-code="${escapeHtml(p.code_eleve)}">
+          <tr class="clickable" data-pid="${escapeHtml(p.id)}">
             <td class="sticky-col">
               <strong>${escapeHtml(p.code_eleve)}</strong>
               ${name ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(name)}</div>` : ""}
             </td>
             <td>${escapeHtml(getStudentClass(p))}</td>
-            <td><strong>${Number(p.xp_total || 0)}</strong> XP</td>
-            <td>${formatDate(p.derniere_activite)}</td>
+            <td><strong>${studentLightnings}</strong> ⚡</td>
+            <td>${formatDate(p.last_seen_at)}</td>
             ${islandCells}
           </tr>`;
       }).join("");
@@ -867,28 +797,29 @@
           <div class="kpi-card">
             <div class="kpi-label">Élèves affichés</div>
             <div class="kpi-value">${students.length}</div>
-            <div class="kpi-sub">sur ${state.profils.length} profils enregistrés</div>
+            <div class="kpi-sub">sur ${state.profils.length} profils</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Maîtrise moyenne</div>
-            <div class="kpi-value">${avgMastery}%</div>
-            <div class="kpi-sub">niveaux 3 (Vert) et 4 (Or)</div>
+            <div class="kpi-value">${masteryPct}%</div>
+            <div class="kpi-sub">statuts 3 (Vert) et 4 (Or)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">XP moyen</div>
-            <div class="kpi-value">${avgXp}</div>
-            <div class="kpi-sub">points cumulés</div>
+            <div class="kpi-label">Éclairs cumulés</div>
+            <div class="kpi-value">${totalLightnings} ⚡</div>
+            <div class="kpi-sub">réponses rapides</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Priorités (Orange)</div>
-            <div class="kpi-value" style="font-size:1rem; font-weight:700; margin-top:8px;">${escapeHtml(topBlockText)}</div>
+            <div class="kpi-label">Temps moyen</div>
+            <div class="kpi-value">${avgTime}</div>
+            <div class="kpi-sub">sur les compétences travaillées</div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
             <h2>Bilan global par élève et par île</h2>
-            <span class="muted" style="font-size:0.82rem;">Cliquez sur un élève pour ouvrir sa fiche détaillée</span>
+            <span class="muted" style="font-size:0.82rem;">Cliquez sur un élève pour voir le détail par compétence</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -896,7 +827,7 @@
                 <tr>
                   <th class="sticky-col">Élève</th>
                   <th>Classe</th>
-                  <th>XP</th>
+                  <th>Éclairs</th>
                   <th>Dernière activité</th>
                   ${headerCols}
                 </tr>
@@ -910,61 +841,61 @@
     }
 
     function renderIslandView(island, students, idx) {
-      let displayedStudents = students;
-      if (state.needOnlyCompId) {
-        displayedStudents = students.filter(p => {
-          const rec = (idx[p.code_eleve] || {})[state.needOnlyCompId];
-          const lvl = rec ? Number(rec.niveau) : 0;
-          return lvl === 0 || lvl === 1;
+      let displayed = students;
+      if (state.needOnlySkillKey) {
+        displayed = students.filter(p => {
+          const rec = (idx[p.id] || {})[state.needOnlySkillKey];
+          const st = rec ? Number(rec.status) : 0;
+          return st <= 2;
         });
       }
 
-      const compHeaders = island.competences.map(c => {
-        const isActive = state.needOnlyCompId === c.id;
+      const headers = island.skills.map(sk => {
+        const isActive = state.needOnlySkillKey === sk.key;
         return `
           <th class="text-center">
-            <div>${escapeHtml(c.label)}</div>
+            <div>${escapeHtml(sk.label)}</div>
             <button type="button" class="btn ${isActive ? "btn-active" : ""}"
               style="padding:2px 6px; font-size:0.7rem; margin-top:4px;"
-              data-need-comp="${escapeHtml(c.id)}"
-              title="Isoler les élèves bloqués (niveau 0 ou 1)">
-              ${isActive ? "Tout afficher" : "Besoin (0–1)"}
+              data-need-skill="${escapeHtml(sk.key)}"
+              title="Isoler les élèves en cours ou non commencés (0 à 2)">
+              ${isActive ? "Tout afficher" : "À consolider"}
             </button>
           </th>`;
       }).join("");
 
-      const summaryRow = island.competences.map(c => {
+      const summary = island.skills.map(sk => {
         let mastered = 0;
-        let orange = 0;
         for (const p of students) {
-          const rec = (idx[p.code_eleve] || {})[c.id];
-          const lvl = rec ? Number(rec.niveau) : 0;
-          if (lvl >= 3) mastered++;
-          if (lvl === 1) orange++;
+          const rec = (idx[p.id] || {})[sk.key];
+          if (rec && Number(rec.status) >= 3) mastered++;
         }
         const pct = students.length ? Math.round((mastered / students.length) * 100) : 0;
-        return `
-          <td class="text-center" style="background:#f8fafc;">
-            <strong>${pct}%</strong>
-            <div class="muted" style="font-size:0.74rem;">${orange} orange</div>
-          </td>`;
+        return `<td class="text-center" style="background:#f8fafc;"><strong>${pct}%</strong></td>`;
       }).join("");
 
-      const rows = displayedStudents.map(p => {
+      const rows = displayed.map(p => {
         const name = getDisplayName(p.code_eleve);
-        const sMap = idx[p.code_eleve] || {};
-        const cells = island.competences.map(c => {
-          const rec = sMap[c.id];
-          const lvl = rec ? Number(rec.niveau) : 0;
-          const title = rec
-            ? `${LEVEL_LABELS[lvl]} | Meilleure série : ${rec.meilleur_serie ?? 0} | MàJ : ${formatDate(rec.updated_at)}`
-            : `Verrouillé (aucune donnée)`;
-          return `<td class="text-center"><span class="cell-lvl lvl-${lvl}" title="${escapeHtml(title)}">${lvl}</span></td>`;
+        const sMap = idx[p.id] || {};
+        const cells = island.skills.map(sk => {
+          const rec = sMap[sk.key];
+          const st = rec ? Number(rec.status) : 0;
+          const sub = rec ? `N${rec.sub_level}` : "";
+          const tip = rec
+            ? `${STATUS_LABELS[st]} | Sous-niveau : ${rec.sub_level} (max ${rec.max_reached_level}) | Série : ${rec.streak_in_level} | Temps moy : ${formatSec(rec.avg_time_ms)} | ⚡ ${rec.lightning_count} | MàJ : ${formatDate(rec.updated_at)}`
+            : "Non commencé";
+          return `
+            <td class="text-center">
+              <span class="cell-lvl lvl-${st}" title="${escapeHtml(tip)}">
+                <span>${st}</span>
+                ${sub ? `<span class="cell-sub">${sub}</span>` : ""}
+              </span>
+            </td>`;
         }).join("");
 
         return `
           <tr>
-            <td class="sticky-col student-cell" style="cursor:pointer;" data-code="${escapeHtml(p.code_eleve)}">
+            <td class="sticky-col student-cell" style="cursor:pointer;" data-pid="${escapeHtml(p.id)}">
               <strong>${escapeHtml(p.code_eleve)}</strong>
               ${name ? `<div class="muted" style="font-size:0.8rem;">${escapeHtml(name)}</div>` : ""}
             </td>
@@ -978,7 +909,7 @@
           <div class="card-header">
             <h2>${escapeHtml(island.label)} — Matrice de maîtrise</h2>
             <span class="muted" style="font-size:0.82rem;">
-              ${state.needOnlyCompId ? `Filtre actif : élèves à 0 ou 1 (${displayedStudents.length}/${students.length})` : `${island.competences.length} compétences détectées`}
+              ${state.needOnlySkillKey ? `Filtre actif (${displayed.length}/${students.length} élèves)` : `${island.skills.length} compétences détectées · pastille : statut (et sous-niveau N)`}
             </span>
           </div>
           <div class="table-wrap">
@@ -987,57 +918,51 @@
                 <tr>
                   <th class="sticky-col">Élève</th>
                   <th>Classe</th>
-                  ${compHeaders}
+                  ${headers}
                 </tr>
                 <tr>
                   <th class="sticky-col" colspan="2" style="background:#f8fafc;">Synthèse classe (% Vert/Or)</th>
-                  ${summaryRow}
+                  ${summary}
                 </tr>
               </thead>
               <tbody>
-                ${rows || `<tr><td colspan="${island.competences.length + 2}" class="text-center muted">Aucun élève affiché.</td></tr>`}
+                ${rows || `<tr><td colspan="${island.skills.length + 2}" class="text-center muted">Aucun élève affiché.</td></tr>`}
               </tbody>
             </table>
           </div>
         </div>`;
     }
 
-    function openDrawer(code, idx) {
-      const profil = state.profils.find(p => p.code_eleve === code);
-      if (!profil) return;
-      const name = getDisplayName(code);
-      document.getElementById("drawerTitle").textContent = name ? `${name} (${code})` : code;
-      document.getElementById("drawerSub").textContent =
-        `${getStudentClass(profil)} · ${Number(profil.xp_total || 0)} XP · Dernière activité : ${formatDate(profil.derniere_activite)}`;
+    function openDrawer(profilId, idx) {
+      const p = state.profils.find(x => x.id === profilId);
+      if (!p) return;
+      const name = getDisplayName(p.code_eleve);
+      document.getElementById("drawerTitle").textContent = name ? `${name} (${p.code_eleve})` : p.code_eleve;
+      document.getElementById("drawerSub").textContent = `${getStudentClass(p)} · Dernière activité : ${formatDate(p.last_seen_at)}`;
 
-      const sMap = idx[code] || {};
-      const allComps = state.islands.flatMap(i => i.competences);
-      const priorities = allComps.filter(c => {
-        const lvl = sMap[c.id] ? Number(sMap[c.id].niveau) : 0;
-        return lvl === 1;
-      });
-      const history = state.historique.filter(h => h.code_eleve === code).slice(0, 12);
-
-      const body = document.getElementById("drawerBody");
-      body.innerHTML = `
-        <h3 style="margin:0 0 6px; font-size:0.95rem;">Priorités à travailler (Orange)</h3>
-        ${priorities.length
-          ? `<ul class="mini-list">${priorities.map(c => `<li><span>${escapeHtml(c.label)}</span><span class="cell-lvl lvl-1" style="width:22px;height:22px;font-size:0.75rem;">1</span></li>`).join("")}</ul>`
-          : `<p class="muted" style="font-size:0.86rem;">Aucune compétence actuellement en orange.</p>`}
-
-        <h3 style="margin:16px 0 6px; font-size:0.95rem;">Dernières séries (historique)</h3>
-        ${history.length
-          ? `<ul class="mini-list">${history.map(h => `
+      const sMap = idx[p.id] || {};
+      const html = state.islands.map(isl => {
+        const items = isl.skills
+          .map(sk => ({ sk, rec: sMap[sk.key] }))
+          .filter(x => x.rec);
+        if (!items.length) return "";
+        return `
+          <h3 style="margin:14px 0 6px; font-size:0.95rem;">${escapeHtml(isl.label)}</h3>
+          <ul class="mini-list">
+            ${items.map(({ sk, rec }) => `
               <li>
                 <div>
-                  <strong>${escapeHtml(h.competence_id)}</strong>
-                  <div class="muted" style="font-size:0.78rem;">${formatDate(h.created_at)} · ${h.temps_sec ?? "?"} s</div>
+                  <strong>${escapeHtml(sk.label)}</strong>
+                  <div class="muted" style="font-size:0.78rem;">
+                    Sous-niveau ${rec.sub_level} (max ${rec.max_reached_level}) · ${formatSec(rec.avg_time_ms)} · ${rec.lightning_count} ⚡
+                  </div>
                 </div>
-                <span class="badge">${h.score}/${h.total}</span>
-              </li>`).join("")}</ul>`
-          : `<p class="muted" style="font-size:0.86rem;">Aucun historique disponible pour cet élève.</p>`}
-      `;
+                <span class="cell-lvl lvl-${rec.status}" style="min-width:28px;">${rec.status}</span>
+              </li>`).join("")}
+          </ul>`;
+      }).join("");
 
+      document.getElementById("drawerBody").innerHTML = html || `<p class="muted">Aucune compétence enregistrée pour cet élève.</p>`;
       document.getElementById("drawerBackdrop").style.display = "block";
       document.getElementById("studentDrawer").classList.add("open");
     }
@@ -1052,26 +977,24 @@
        ===================================================================== */
     function exportCurrentCsv() {
       const students = getFilteredStudents();
-      const idx = buildMaitriseIndex();
-      const allComps = state.islands.flatMap(i => i.competences);
+      const idx = buildIndex();
+      const allSkills = state.islands.flatMap(i => i.skills);
+      const showNames = !state.hideNames && Object.keys(state.csvMap).length > 0;
 
       const headers = ["code_eleve"];
-      if (!state.hideNames && Object.keys(state.csvMap).length > 0) headers.push("nom", "prenom");
-      headers.push("classe", "xp_total", "derniere_activite", ...allComps.map(c => c.id));
+      if (showNames) headers.push("nom", "prenom");
+      headers.push("classe", "last_seen_at", ...allSkills.map(s => s.skill_id));
 
       const lines = [headers.join(";")];
       for (const p of students) {
         const meta = getStudentMeta(p.code_eleve);
-        const sMap = idx[p.code_eleve] || {};
+        const sMap = idx[p.id] || {};
         const row = [p.code_eleve];
-        if (!state.hideNames && Object.keys(state.csvMap).length > 0) {
-          row.push(meta ? meta.nom : "", meta ? meta.prenom : "");
-        }
+        if (showNames) row.push(meta ? meta.nom : "", meta ? meta.prenom : "");
         row.push(
           getStudentClass(p),
-          p.xp_total || 0,
-          formatDate(p.derniere_activite),
-          ...allComps.map(c => (sMap[c.id] ? sMap[c.id].niveau : 0))
+          formatDate(p.last_seen_at),
+          ...allSkills.map(s => (sMap[s.key] ? sMap[s.key].status : 0))
         );
         lines.push(row.join(";"));
       }
@@ -1086,19 +1009,14 @@
     }
 
     /* =====================================================================
-       8. ÉVÉNEMENTS & UTILITAIRES UI
+       8. ÉVÉNEMENTS
        ===================================================================== */
     function showApp() {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       const badge = document.getElementById("modeBadge");
-      if (state.demoMode) {
-        badge.className = "badge badge-amber";
-        badge.textContent = "Mode Démo";
-      } else {
-        badge.className = "badge badge-green";
-        badge.textContent = "Supabase Connecté";
-      }
+      badge.className = state.demoMode ? "badge badge-amber" : "badge badge-green";
+      badge.textContent = state.demoMode ? "Mode Démo" : "Supabase Connecté";
       loadAllData();
     }
 
@@ -1191,10 +1109,7 @@
     document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
     document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
 
-    // Reconnexion automatique si un JWT est déjà présent dans la session
-    if (state.accessToken) {
-      showApp();
-    }
+    if (state.accessToken) showApp();
   </script>
 </body>
 </html>
