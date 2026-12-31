@@ -1070,18 +1070,24 @@ function submitAnswer(rawValue) {
   saveState(state, islandConfig);
 
   // Synchronisation silencieuse vers Supabase (si l'élève est connecté)
+  // Synchronisation silencieuse vers Supabase (si l'élève est connecté)
   if (studentProfile?.id) {
     syncNodeToSupabase(studentProfile.id, activeNodeId, ns, getCurrentIslandId());
-    logHistoryToSupabase(
-      studentProfile.id,
-      getCurrentIslandId(),
-      activeNodeId,
-      isCorrect ? 1 : 0,
-      1,
-      Math.round(elapsedMs / 1000)
-    );
-  }
 
+    const isMilestone =
+      event.levelUp || event.levelDown || event.nodeMastered || event.nodeExpert;
+
+    if (isMilestone) {
+      logHistoryToSupabase(
+        studentProfile.id,
+        getCurrentIslandId(),
+        activeNodeId,
+        ns.subLevel,              // Nouveau palier atteint
+        nodeConfig.levels.length, // Nombre total de paliers
+        Math.round(elapsedMs / 1000)
+      );
+    }
+  }
   if (isCorrect) {
     fb.classList.add('ok');
     const lightningTag = isLightning ? ` ⚡ Éclair (${(elapsedMs / 1000).toFixed(1)} s) !` : '';
