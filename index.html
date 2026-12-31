@@ -9,13 +9,15 @@
   <link rel="stylesheet" href="./css/style.css" />
   <!-- MathLive pour la saisie mathématique -->
   <script defer src="https://unpkg.com/mathlive"></script>
-  
+
+  <!-- Supabase & configuration partagée du Portail Maths -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  
+  <script src="./shared/config.js" onerror="window.PORTAIL_CONFIG = window.PORTAIL_CONFIG || {};"></script>
+
   <!-- KaTeX (rendu LaTeX) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 <body data-island="archipelago">
   <div class="container">
@@ -26,6 +28,9 @@
         <p id="student-badge">Parcours d'entraînement</p>
       </div>
       <div class="header-actions">
+        <button type="button" id="btnOpenCapArchipel" class="btn-secondary">
+          ⛵ Cap sur l'Archipel (<span id="portalWindCount">5</span> 💨)
+        </button>
         <button type="button" id="btn-archipelago" class="btn-secondary hidden">← Archipel</button>
         <button type="button" id="btn-diagnostic" class="btn-primary hidden">Test diagnostique</button>
         <button type="button" id="btn-reset" class="btn-danger hidden">Réinitialiser</button>
@@ -81,7 +86,7 @@
             </button>
 
             <!-- 5. Calcul littéral (Active) -->
-            <button type="button" class="island-hotspot" data-island="ile5" 
+            <button type="button" class="island-hotspot" data-island="ile5"
               style="left: 41.5%; top: 30%; width: 14.5%; height: 30%;" aria-label="5. Calcul littéral (bientôt)">
               <span class="hotspot-tag">Explorer →</span>
             </button>
@@ -130,34 +135,32 @@
     <!-- VUE 2 : CARTE D'UNE ÎLE (Parcours)    -->
     <!-- ===================================== -->
     <section id="map-view" class="hidden">
-	<div class="island-banner">
-		<div class="island-banner-info">
-			<h2 id="island-title"></h2>
-			<p id="island-desc"></p>
-		</div>
-   
-  </div>
-  
+      <div class="island-banner">
+        <div class="island-banner-info">
+          <h2 id="island-title"></h2>
+          <p id="island-desc"></p>
+        </div>
+      </div>
 
-  <div class="legend">
-    <span><i class="dot" style="background: var(--locked);"></i> Verrouillé</span>
-    <span><i class="dot" style="background: var(--todo);"></i> À découvrir</span>
-    <span><i class="dot" style="background: var(--progress);"></i> En cours</span>
-    <span><i class="dot" style="background: var(--mastered);"></i> Maîtrisé</span>
-    <span><i class="dot" style="background: var(--expert);"></i> Expert</span>
-  </div>
+      <div class="legend">
+        <span><i class="dot" style="background: var(--locked);"></i> Verrouillé</span>
+        <span><i class="dot" style="background: var(--todo);"></i> À découvrir</span>
+        <span><i class="dot" style="background: var(--progress);"></i> En cours</span>
+        <span><i class="dot" style="background: var(--mastered);"></i> Maîtrisé</span>
+        <span><i class="dot" style="background: var(--expert);"></i> Expert</span>
+      </div>
 
-  <!-- Plan détaillé illustré (affiché pour l'Île 1) -->
-  <div id="island-map-wrap" class="island-map-wrap hidden">
-    <img id="island-map-img" src="" alt="Plan détaillé de l'île" class="island-map-img" />
-    <div id="island-hotspots-layer" class="island-hotspots-layer"></div>
-  </div>
+      <!-- Plan détaillé illustré (affiché pour l'Île 1) -->
+      <div id="island-map-wrap" class="island-map-wrap hidden">
+        <img id="island-map-img" src="" alt="Plan détaillé de l'île" class="island-map-img" />
+        <div id="island-hotspots-layer" class="island-hotspots-layer"></div>
+      </div>
 
-  <!-- Grille classique (fallback pour les îles sans plan illustré, ex: Île 3) -->
-  <div id="island-grid" class="island-grid"></div>
-</section>
+      <!-- Grille classique (fallback pour les îles sans plan illustré, ex: Île 3) -->
+      <div id="island-grid" class="island-grid"></div>
+    </section>
 
-<!-- ===================================== -->
+    <!-- ===================================== -->
     <!-- VUE 3 : QUIZ / ENTRAÎNEMENT           -->
     <!-- ===================================== -->
     <section id="quiz-view" class="hidden">
@@ -208,6 +211,128 @@
       </div>
     </section>
   </div>
+
+  <!-- Passerelle Cap sur l'Archipel -->
+  <script>
+    function getArchipelSaveKey(studentCode) {
+      const code = (
+        studentCode ||
+        localStorage.getItem('portail_maths_student_code') ||
+        localStorage.getItem('code_eleve') ||
+        ''
+      ).trim().toUpperCase();
+      return code ? `cap_archipel_save_v2_${code}` : 'cap_archipel_save_v2';
+    }
+
+    function getArchipelSave(studentCode) {
+      const key = getArchipelSaveKey(studentCode);
+      try {
+        const raw = localStorage.getItem(key) || localStorage.getItem('cap_archipel_save_v2');
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return {
+        gold: 120,
+        wood: 0,
+        energy: 5,
+        bestDistance: 0,
+        upgrades: { hull: 0, sails: 0, magnet: 0, cannon: 0 },
+        cosmetics: [],
+        equippedSail: 'classic',
+        hasFlag: false
+      };
+    }
+
+    function updatePortalWindBadge(studentCode) {
+      const el = document.getElementById('portalWindCount');
+      if (!el) return;
+      el.textContent = getArchipelSave(studentCode).energy ?? 5;
+    }
+
+    window.creditCapArchipel = async function ({
+      studentCode,
+      score = 0,
+      total = 1,
+      mode = 'libre',
+      levelUp = false
+    }) {
+      const code = (
+        studentCode ||
+        localStorage.getItem('portail_maths_student_code') ||
+        localStorage.getItem('code_eleve') ||
+        ''
+      ).trim().toUpperCase();
+      if (!code) return { goldGain: 0, energyGain: 0 };
+
+      const ratio = total > 0 ? score / total : 0;
+      let goldGain = mode === 'maitrise' ? score * 2 : (mode === 'revision' ? score * 8 : score * 5);
+      let energyGain = 0;
+
+      if (mode === 'diagnostique') {
+        goldGain += 50;
+        energyGain += 2;
+      } else if (mode === 'echauffement') {
+        goldGain += 30;
+        energyGain += 1;
+      } else if ((total === 5 && score === 5) || (mode === 'chrono' && ratio >= 0.8)) {
+        goldGain += 25;
+        energyGain += 2;
+      } else if (ratio >= 0.7) {
+        goldGain += 10;
+        energyGain += 1;
+      }
+
+      if (levelUp) {
+        goldGain += 40;
+        energyGain += 1;
+      }
+
+      const key = getArchipelSaveKey(code);
+      const save = getArchipelSave(code);
+      save.gold = (save.gold || 0) + goldGain;
+      save.energy = (save.energy || 0) + energyGain;
+      try { localStorage.setItem(key, JSON.stringify(save)); } catch {}
+      updatePortalWindBadge(code);
+
+      const cfg = window.PORTAIL_CONFIG || {};
+      if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+        const headers = {
+          'Content-Type': 'application/json',
+          'apikey': cfg.SUPABASE_ANON_KEY
+        };
+        if (cfg.SUPABASE_ANON_KEY.startsWith('eyJ')) {
+          headers['Authorization'] = `Bearer ${cfg.SUPABASE_ANON_KEY}`;
+        }
+        try {
+          await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/upsert_jeu_archipel`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              p_code_eleve: code,
+              p_best_distance: save.bestDistance || 0,
+              p_save: save
+            })
+          });
+        } catch {}
+      }
+
+      return { goldGain, energyGain, totalGold: save.gold, totalEnergy: save.energy };
+    };
+
+    document.getElementById('btnOpenCapArchipel')?.addEventListener('click', () => {
+      const code = (
+        localStorage.getItem('portail_maths_student_code') ||
+        localStorage.getItem('code_eleve') ||
+        ''
+      ).trim().toUpperCase();
+      if (!code) {
+        alert("Connecte-toi d'abord avec ton code élève pour accéder au jeu !");
+        return;
+      }
+      window.location.href = `./games/cap_archipel.html?code=${encodeURIComponent(code)}`;
+    });
+
+    updatePortalWindBadge();
+  </script>
 
   <!-- Script principal -->
   <script type="module" src="./js/app.js"></script>
