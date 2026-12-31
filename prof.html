@@ -587,12 +587,15 @@
        4. DÉTECTION AUTOMATIQUE DES ÎLES & COMPÉTENCES
        ===================================================================== */
     function formatSkillLabel(skillId) {
+      if (CONFIG.SKILL_LABELS?.[skillId]) {
+        return CONFIG.SKILL_LABELS[skillId];
+      }
       return skillId
         .replace(/^(num|puis|p4|lit)_/i, "")
         .replace(/[_-]+/g, " ")
         .replace(/^./, c => c.toUpperCase());
     }
-
+    
     function detectIslands(rows) {
       const map = new Map();
       for (const r of rows) {
