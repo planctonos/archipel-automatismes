@@ -270,15 +270,19 @@
 
       if (mode === 'diagnostique') {
         goldGain += 50;
-        energyGain += 2;
+        energyGain += 1;
       } else if (mode === 'echauffement') {
         goldGain += 30;
         energyGain += 1;
-      } else if ((total === 5 && score === 5) || (mode === 'chrono' && ratio >= 0.8)) {
+      } else if (total > 1 && ((total === 5 && score === 5) || (mode === 'chrono' && ratio >= 0.8))) {
         goldGain += 25;
-        energyGain += 2;
-      } else if (ratio >= 0.7) {
+        energyGain += 1;
+      } else if (total > 1 && ratio >= 0.7) {
         goldGain += 10;
+      }
+
+      if (levelUp) {
+        goldGain += 40;
         energyGain += 1;
       }
 
@@ -290,7 +294,8 @@
       const key = getArchipelSaveKey(code);
       const save = getArchipelSave(code);
       save.gold = (save.gold || 0) + goldGain;
-      save.energy = (save.energy || 0) + energyGain;
+      const MAX_ENERGY = 8;
+      save.energy = Math.min(MAX_ENERGY, (save.energy || 0) + energyGain);
       try { localStorage.setItem(key, JSON.stringify(save)); } catch {}
       window.updatePortalWindBadge(code);
 
