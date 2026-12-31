@@ -34,26 +34,22 @@ const ISLANDS = [
     mapImage: './assets/ile1_map.webp',
     nodePositions: {
       // Rangée 1 (haut)
-      num_1a:         { left: '19%', top: '16%', width: '19%', height: '24%' }, // Cabane en bois
-      num_1b:         { left: '50%', top: '15%', width: '19%', height: '24%' }, // Atelier plage
-      num_droite_1:   { left: '74%', top: '17%', width: '19%', height: '20%' }, // Petit ponton & barque
-
+      num_1a:         { left: '19%', top: '16%', width: '19%', height: '24%' },
+      num_1b:         { left: '50%', top: '15%', width: '19%', height: '24%' },
+      num_droite_1:   { left: '74%', top: '17%', width: '19%', height: '20%' },
       // Rangée 2 (milieu-haut)
-      num_1c:         { left: '28%', top: '38%', width: '19%', height: '22%' }, // Pont sur la lagune
-      num_1e:         { left: '53%', top: '36%', width: '17%', height: '22%' }, // Stand de marché
-      num_droite_2:   { left: '77%', top: '34%', width: '19%', height: '22%' }, // Belvédère & longue-vue
-
+      num_1c:         { left: '28%', top: '38%', width: '19%', height: '22%' },
+      num_1e:         { left: '53%', top: '36%', width: '17%', height: '22%' },
+      num_droite_2:   { left: '77%', top: '34%', width: '19%', height: '22%' },
       // Rangée 3 (centre)
-      num_1d:         { left: '21%', top: '57%', width: '18%', height: '20%' }, // Rose des vents
-      num_2:          { left: '50%', top: '58%', width: '19%', height: '20%' }, // Feu de camp
-      num_4:          { left: '82%', top: '55%', width: '17%', height: '26%' }, // Arche tiki & torches
-
+      num_1d:         { left: '21%', top: '57%', width: '18%', height: '20%' },
+      num_2:          { left: '50%', top: '58%', width: '19%', height: '20%' },
+      num_4:          { left: '82%', top: '55%', width: '17%', height: '26%' },
       // Rangée 4 (milieu-bas)
-      num_3:          { left: '30%', top: '72%', width: '16%', height: '26%' }, // Phare sur rochers
-      num_droite_dec: { left: '73%', top: '76%', width: '21%', height: '24%' }, // Ponton à bouées
-
+      num_3:          { left: '30%', top: '72%', width: '16%', height: '26%' },
+      num_droite_dec: { left: '73%', top: '76%', width: '21%', height: '24%' },
       // Rangée 5 (Boss, bas centre)
-      num_5:          { left: '50%', top: '87%', width: '22%', height: '24%' }  // Temple d'or & coffre
+      num_5:          { left: '50%', top: '87%', width: '22%', height: '24%' }
     }
   },
   {
@@ -65,26 +61,22 @@ const ISLANDS = [
     mapImage: './assets/ile3_map.webp',
     nodePositions: {
       // Rangée 1 (haut)
-      puis_10_pos:      { left: '24%', top: '16%', width: '16%', height: '24%' }, // Cristaux lumineux (haut gauche)
-      puis_inv:         { left: '49%', top: '18%', width: '15%', height: '24%' }, // Tour inversée dans le volcan
-      puis_signe:       { left: '78%', top: '16%', width: '18%', height: '24%' }, // Cercle de menhirs / runes (haut droite)
-
+      puis_10_pos:      { left: '24%', top: '16%', width: '16%', height: '24%' },
+      puis_inv:         { left: '49%', top: '18%', width: '15%', height: '24%' },
+      puis_signe:       { left: '78%', top: '16%', width: '18%', height: '24%' },
       // Rangée 2 (milieu-haut)
-      puis_10_neg:      { left: '34%', top: '36%', width: '16%', height: '22%' }, // Usine / distillerie
-      puis_10_mult:     { left: '58%', top: '34%', width: '16%', height: '22%' }, // Forge volcanique
-      puis_regles_mult: { left: '82%', top: '39%', width: '17%', height: '22%' }, // Générateur à anneaux d'énergie
-
+      puis_10_neg:      { left: '34%', top: '36%', width: '16%', height: '22%' },
+      puis_10_mult:     { left: '58%', top: '34%', width: '16%', height: '22%' },
+      puis_regles_mult: { left: '82%', top: '39%', width: '17%', height: '22%' },
       // Rangée 3 (centre)
-      puis_sci_vers:    { left: '19%', top: '51%', width: '15%', height: '22%' }, // Observatoire (télescope)
-      puis_sci_depuis:  { left: '50%', top: '56%', width: '16%', height: '22%' }, // Obélisque central
-      puis_regles_div:  { left: '68%', top: '61%', width: '15%', height: '20%' }, // Barrage / roues à lave
-
+      puis_sci_vers:    { left: '19%', top: '51%', width: '15%', height: '22%' },
+      puis_sci_depuis:  { left: '50%', top: '56%', width: '16%', height: '22%' },
+      puis_regles_div:  { left: '68%', top: '61%', width: '15%', height: '20%' },
       // Rangée 4 (milieu-bas)
-      puis_prod_quot:   { left: '25%', top: '76%', width: '17%', height: '24%' }, // Temple à dômes dorés
-      puis_prefixes:    { left: '80%', top: '74%', width: '16%', height: '24%' }, // Station radio & parabole
-
+      puis_prod_quot:   { left: '25%', top: '76%', width: '17%', height: '24%' },
+      puis_prefixes:    { left: '80%', top: '74%', width: '16%', height: '24%' },
       // Rangée 5 (Boss, bas centre)
-      puis_boss:        { left: '50%', top: '87%', width: '24%', height: '24%' }  // Volcan-forteresse (Boss)
+      puis_boss:        { left: '50%', top: '87%', width: '24%', height: '24%' }
     }
   },
   {
@@ -96,26 +88,22 @@ const ISLANDS = [
     mapImage: './assets/ile4_map.webp',
     nodePositions: {
       // Rangée 1 (Bases : nord-ouest → nord)
-      p4_quatrieme:  { left: '24%', top: '27%', width: '16%', height: '20%' }, // Quai aux caisses et tonneaux
-      p4_prop_calc:  { left: '40%', top: '23%', width: '15%', height: '20%' }, // Abri de la balance dorée
-      p4_pct_mental: { left: '52%', top: '16%', width: '16%', height: '18%' }, // Étals du marché
-
+      p4_quatrieme:  { left: '24%', top: '27%', width: '16%', height: '20%' },
+      p4_prop_calc:  { left: '40%', top: '23%', width: '15%', height: '20%' },
+      p4_pct_mental: { left: '52%', top: '16%', width: '16%', height: '18%' },
       // Rangée 2 (Liens : nord-est → est)
-      p4_pct_conv:   { left: '65%', top: '27%', width: '15%', height: '20%' }, // Bureau des douanes & fanions
-      p4_cm_base:    { left: '78%', top: '31%', width: '16%', height: '24%' }, // Grue pivotante
-      p4_prop_prop:  { left: '86%', top: '49%', width: '16%', height: '22%' }, // Cour d'entrepôt & amphores
-
+      p4_pct_conv:   { left: '65%', top: '27%', width: '15%', height: '20%' },
+      p4_cm_base:    { left: '78%', top: '31%', width: '16%', height: '24%' },
+      p4_prop_prop:  { left: '86%', top: '49%', width: '16%', height: '22%' },
       // Rangée 3 (Évolutions : sud-est → sud-ouest)
-      p4_evol_appl:  { left: '72%', top: '66%', width: '16%', height: '22%' }, // Dépôt en briques à cloche
-      p4_taux_calc:  { left: '58%', top: '75%', width: '14%', height: '24%' }, // Tour de vigie & longues-vues
-      p4_val_init:   { left: '43%', top: '77%', width: '15%', height: '19%' }, // Voûte marchande
-
+      p4_evol_appl:  { left: '72%', top: '66%', width: '16%', height: '22%' },
+      p4_taux_calc:  { left: '58%', top: '75%', width: '14%', height: '24%' },
+      p4_val_init:   { left: '43%', top: '77%', width: '15%', height: '19%' },
       // Rangée 4 (Synthèse : ouest-sud → pointe ouest)
-      p4_evol_succ:  { left: '29%', top: '69%', width: '17%', height: '23%' }, // Portique de chantier naval
-      p4_evol_rec:   { left: '22%', top: '50%', width: '16%', height: '20%' }, // Place de la boussole
-
+      p4_evol_succ:  { left: '29%', top: '69%', width: '17%', height: '23%' },
+      p4_evol_rec:   { left: '22%', top: '50%', width: '16%', height: '20%' },
       // Rangée 5 (Boss, centre)
-      p4_boss:       { left: '50%', top: '46%', width: '21%', height: '26%' }  // Grand Comptoir Maritime
+      p4_boss:       { left: '50%', top: '46%', width: '21%', height: '26%' }
     }
   },
   {
@@ -127,26 +115,22 @@ const ISLANDS = [
     mapImage: './assets/ile5_map.webp',
     nodePositions: {
       // Rangée 1 (haut)
-      lit_conv:        { left: '20%', top: '16%', width: '16%', height: '24%' }, // Cabane en pierre (haut gauche)
-      lit_subst:       { left: '50%', top: '14%', width: '15%', height: '24%' }, // Stèle x / y (haut centre)
-      lit_reduire_add: { left: '75%', top: '16%', width: '15%', height: '22%' }, // Arche & banc en pierre (haut droite)
-
+      lit_conv:        { left: '20%', top: '16%', width: '16%', height: '24%' },
+      lit_subst:       { left: '50%', top: '14%', width: '15%', height: '24%' },
+      lit_reduire_add: { left: '75%', top: '16%', width: '15%', height: '22%' },
       // Rangée 2 (milieu-haut)
-      lit_reduire_prod: { left: '31%', top: '36%', width: '16%', height: '22%' }, // Atelier tailleur de pierre
-      lit_paren:        { left: '50%', top: '32%', width: '15%', height: '18%' }, // Pont en pierre sur la rivière
-      lit_dist_simple:  { left: '79%', top: '36%', width: '16%', height: '22%' }, // Petit temple à colonnes
-
+      lit_reduire_prod: { left: '31%', top: '36%', width: '16%', height: '22%' },
+      lit_paren:        { left: '50%', top: '32%', width: '15%', height: '18%' },
+      lit_dist_simple:  { left: '79%', top: '36%', width: '16%', height: '22%' },
       // Rangée 3 (centre)
-      lit_dist_double: { left: '19%', top: '53%', width: '15%', height: '24%' }, // Balance en bronze
-      lit_fact_comm:   { left: '49%', top: '52%', width: '17%', height: '22%' }, // Place circulaire à colonnes
-      lit_id_rem_dev:  { left: '80%', top: '56%', width: '16%', height: '22%' }, // Socle en marbre & compas
-
+      lit_dist_double: { left: '19%', top: '53%', width: '15%', height: '24%' },
+      lit_fact_comm:   { left: '49%', top: '52%', width: '17%', height: '22%' },
+      lit_id_rem_dev:  { left: '80%', top: '56%', width: '16%', height: '22%' },
       // Rangée 4 (milieu-bas)
-      lit_id_rem_fact: { left: '34%', top: '71%', width: '15%', height: '22%' }, // Double arche en pierre
-      lit_expr_progr:  { left: '74%', top: '72%', width: '16%', height: '20%' }, // Petit amphithéâtre
-
+      lit_id_rem_fact: { left: '34%', top: '71%', width: '15%', height: '22%' },
+      lit_expr_progr:  { left: '74%', top: '72%', width: '16%', height: '20%' },
       // Rangée 5 (Boss, bas centre)
-      lit_boss:        { left: '52%', top: '83%', width: '24%', height: '30%' }  // Tour d'observatoire & lunette (Boss)
+      lit_boss:        { left: '52%', top: '83%', width: '24%', height: '30%' }
     }
   }
 ];
@@ -155,7 +139,6 @@ let currentIslandMeta = ISLANDS[0];
 
 const STATUS_LABELS = ['Verrouillé', 'À travailler', 'En cours', 'Maîtrisé', 'Expert'];
 
-// Tuiles exemptées du flou (non faisables directement à la calculatrice)
 const NO_BLUR_SKILLS = new Set(['num_droite_1', 'num_droite_dec', 'num_droite_2', 'num_1d', 'num_5']);
 const EXPERT_TIMER_MS = 8000;
 const BLUR_DELAY_MS = 4000;
@@ -163,7 +146,7 @@ const LIGHTNING_MS = 6000;
 
 let islandConfig = null;
 let state = null;
-let studentProfile = null; // { id, code_eleve, classe } si connecté via Supabase
+let studentProfile = null;
 let activeNodeId = null;
 let currentQuestion = null;
 let diagnosticQueue = [];
@@ -330,7 +313,6 @@ async function initStudentSession(forcePrompt = false) {
     code = choix.code_eleve;
     classe = choix.classe;
 
-    // Si l'utilisateur change de code manuellement, on retire ?code= de l'URL pour éviter de revenir à l'ancien au rechargement
     if (forcePrompt && urlCode) {
       const url = new URL(window.location.href);
       url.searchParams.delete('code');
@@ -348,6 +330,11 @@ async function initStudentSession(forcePrompt = false) {
   studentProfile = profile;
   setStateContext(profile.code_eleve, islandConfig?.id || currentIslandMeta?.key || 'ile1');
   localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(profile));
+  // Synchronisation avec la passerelle Cap sur l'Archipel
+  localStorage.setItem('code_eleve', profile.code_eleve);
+  if (typeof window.updatePortalWindBadge === 'function') {
+    window.updatePortalWindBadge(profile.code_eleve);
+  }
   updateStudentBadge(profile);
   return profile;
 }
@@ -401,10 +388,17 @@ function updateStudentBadge(profile) {
   badge.textContent = `Connecté : ${profile.code_eleve}${cls}`;
 }
 
+// --- RÉCOMPENSES CAP SUR L'ARCHIPEL ---
+function creditArchipelQuietly({ score = 0, total = 1, mode = 'libre', levelUp = false }) {
+  if (typeof window.creditCapArchipel !== 'function') return;
+  const code = studentProfile?.code_eleve;
+  if (!code) return;
+  window.creditCapArchipel({ studentCode: code, score, total, mode, levelUp });
+}
+
 // --- NAVIGATION SUR LES ÎLES ---
 
 function initArchipelago() {
-  // Clic sur une île active
   document.querySelectorAll('.island-hotspot:not(:disabled)').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.island;
@@ -412,7 +406,6 @@ function initArchipelago() {
     });
   });
 
-  // Flèches de défilement horizontal
   const viewport = document.getElementById('archipelago-viewport');
   document.getElementById('btn-scroll-left')?.addEventListener('click', () => {
     viewport?.scrollBy({ left: -450, behavior: 'smooth' });
@@ -421,7 +414,6 @@ function initArchipelago() {
     viewport?.scrollBy({ left: 450, behavior: 'smooth' });
   });
 
-  // Bouton retour vers l'archipel
   document.getElementById('btn-archipelago')?.addEventListener('click', showArchipelago);
 }
 
@@ -456,7 +448,6 @@ async function updateArchipelagoProgress() {
       setStateContext(studentProfile?.code_eleve || 'ANONYME', cfg.id || isl.key);
       const localState = loadState(cfg);
 
-      // Si l'élève est connecté à Supabase, on fusionne sa progression distante
       if (studentProfile?.id) {
         const remoteRows = await loadProgressFromSupabase(studentProfile.id, cfg.id || isl.key);
         if (remoteRows && remoteRows.length > 0) {
@@ -472,7 +463,6 @@ async function updateArchipelagoProgress() {
       const nodes = cfg.nodes || [];
       if (nodes.length === 0) continue;
 
-      // Calcul : 100% si status >= 3 (Maîtrisé/Expert), sinon progression proportionnelle aux paliers
       let sumPct = 0;
       for (const node of nodes) {
         const ns = localState.nodes[node.id];
@@ -495,12 +485,11 @@ async function updateArchipelagoProgress() {
       badge.textContent = `${islandPct}%`;
       badge.classList.toggle('is-done', islandPct === 100);
     } catch {
-      // On ignore silencieusement si le JSON d'une île échoue à charger
+      // Ignore silencieusement si le JSON d'une île échoue
     }
   }
 }
 
-// Chrono & mode Flash (Expert)
 let questionStartTime = 0;
 let expertTimerInterval = null;
 let blurTimeout = null;
@@ -518,7 +507,6 @@ async function loadIsland(key) {
 
   currentIslandMeta = meta;
 
-  // Met à jour ?island=... dans l'URL tout en conservant ?code= et ?classe=
   const url = new URL(window.location.href);
   url.searchParams.set('island', meta.key);
   window.history.replaceState({}, '', url);
@@ -529,7 +517,6 @@ async function loadIsland(key) {
   }
   islandConfig = await res.json();
 
-  // Met à jour les boutons du header
   const resetBtn = document.getElementById('btn-reset');
   if (resetBtn) {
     resetBtn.classList.remove('hidden');
@@ -587,7 +574,6 @@ function startExpertTimers(nodeId) {
   fill.classList.remove('is-warning');
   label.textContent = '8 s';
 
-  // Flou après 4 s uniquement si la tuile est sensible à la calculatrice
   if (!NO_BLUR_SKILLS.has(nodeId) && qBox) {
     blurTimeout = setTimeout(() => {
       qBox.classList.add('is-blurred');
@@ -602,7 +588,6 @@ function startExpertTimers(nodeId) {
     label.textContent = remaining > 0 ? `${Math.ceil(remaining / 1000)} s` : '0 s';
     if (remaining <= 2000) fill.classList.add('is-warning');
     if (remaining === 0) {
-      // Temps écoulé : aucune sanction, on stoppe simplement l'intervalle
       clearInterval(expertTimerInterval);
       expertTimerInterval = null;
     }
@@ -621,7 +606,6 @@ async function restoreRemoteProgress() {
     const ns = state.nodes[row.skill_id];
     if (!ns) continue;
 
-    // On applique les données distantes sur le nœud local
     ns.status = Math.max(ns.status, row.status ?? 0);
     ns.subLevel = row.sub_level ?? ns.subLevel;
     ns.streakInLevel = row.streak_in_level ?? 0;
@@ -644,7 +628,6 @@ function renderMap() {
   const hotspotsLayer = document.getElementById('island-hotspots-layer');
   const grid = document.getElementById('island-grid');
 
-  // Récupère la config visuelle de l'île courante dans le tableau ISLANDS
   const activeKey = (islandConfig?.islandId || document.body.dataset.island || '').replace('_', '');
   const islandMeta =
     typeof ISLANDS !== 'undefined'
@@ -658,9 +641,6 @@ function renderMap() {
     islandMeta?.mapImage &&
     islandMeta?.nodePositions;
 
-  // =========================================================
-  // MODE 1 : PLAN ILLUSTRÉ INTERACTIF
-  // =========================================================
   if (hasIllustratedMap) {
     grid.classList.add('hidden');
     grid.innerHTML = '';
@@ -726,9 +706,6 @@ function renderMap() {
     return;
   }
 
-  // =========================================================
-  // MODE 2 : FALLBACK GRILLE CLASSIQUE
-  // =========================================================
   if (mapWrap) {
     mapWrap.classList.add('hidden');
   }
@@ -850,12 +827,10 @@ function shouldUseMathLive(question) {
   if (question.type !== 'input') return false;
   if (question.visual?.kind === 'number_line') return false;
 
-  // Priorité à une consigne explicite du générateur ou du JSON
   if (typeof question.useMathLive === 'boolean') return question.useMathLive;
   if (question.inputMode === 'math') return true;
   if (question.inputMode === 'text' || question.inputMode === 'number') return false;
 
-  // Détection automatique universelle (valable pour toutes les îles)
   const expected = String(question.answerLatex ?? question.answer ?? '').trim();
   return /[\^\\]|times|cdot|frac|sqrt|pi/.test(expected);
 }
@@ -882,7 +857,6 @@ function latexToComparable(latex) {
   s = s.replace(/\s+|\\,|\\;|~/g, '');
   s = s.replace(/\\times|\\cdot/g, '*');
   s = s.replace(/−/g, '-');
-  // Gère \frac{a}{b}, \dfrac{a}{b}, \tfrac{a}{b}, \frac{a}b, \frac a{b}, \frac ab
   s = s.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2');
   s = s.replace(/\\[dt]?frac([0-9a-zA-Z])\{([^{}]+)\}/g, '$1/$2');
   s = s.replace(/\\[dt]?frac\{([^{}]+)\}([0-9a-zA-Z])/g, '$1/$2');
@@ -1022,8 +996,9 @@ function submitAnswer(rawValue) {
         }
         refreshUnlocks(state, islandConfig);
         saveState(state, islandConfig);
+        creditArchipelQuietly({ score: 1, total: 1, mode: 'diagnostique', levelUp: false });
         fb.classList.add('ok');
-        fb.textContent = 'Bravo ! Les compétences de base sont validées automatiquement.';
+        fb.textContent = 'Bravo ! Les compétences de base sont validées automatiquement. (+55 PO · +2 💨)';
         nextTimer = setTimeout(showMap, 1500);
       } else {
         diagnosticQueue = [...(diag.fallbackOnFail || [])];
@@ -1037,9 +1012,12 @@ function submitAnswer(rawValue) {
     } else {
       state.nodes[activeNodeId].status = isCorrect ? 2 : 1;
       saveState(state, islandConfig);
+      if (isCorrect) {
+        creditArchipelQuietly({ score: 1, total: 1, mode: 'libre', levelUp: false });
+      }
       fb.classList.add(isCorrect ? 'ok' : 'info');
       fb.textContent = isCorrect
-        ? 'Noté ! Cette notion est bien engagée.'
+        ? 'Noté ! Cette notion est bien engagée. (+5 PO)'
         : 'Noté ! Cette notion est marquée comme cible prioritaire.';
       nextTimer = setTimeout(() => {
         if (diagnosticQueue.length > 0) {
@@ -1054,9 +1032,9 @@ function submitAnswer(rawValue) {
   }
 
   const nodeConfig = islandConfig.nodes.find((n) => n.id === activeNodeId);
+  const statusBefore = state.nodes[activeNodeId].status;
   const event = applyAnswerToNode(state, islandConfig, nodeConfig, isCorrect);
 
-  // Suivi du temps de réponse moyen et du compteur Éclair (< 6 s)
   const ns = state.nodes[activeNodeId];
   ns.timedCount = (ns.timedCount || 0) + 1;
   ns.totalTimeMs = (ns.totalTimeMs || 0) + elapsedMs;
@@ -1069,8 +1047,6 @@ function submitAnswer(rawValue) {
 
   saveState(state, islandConfig);
 
-  // Synchronisation silencieuse vers Supabase (si l'élève est connecté)
-  // Synchronisation silencieuse vers Supabase (si l'élève est connecté)
   if (studentProfile?.id) {
     syncNodeToSupabase(studentProfile.id, activeNodeId, ns, getCurrentIslandId());
 
@@ -1082,21 +1058,38 @@ function submitAnswer(rawValue) {
         studentProfile.id,
         getCurrentIslandId(),
         activeNodeId,
-        ns.subLevel,              // Nouveau palier atteint
-        nodeConfig.levels.length, // Nombre total de paliers
+        ns.subLevel,
+        nodeConfig.levels.length,
         Math.round(elapsedMs / 1000)
       );
     }
   }
+
   if (isCorrect) {
+    const rewardMode = statusBefore >= 4 ? 'revision' : (statusBefore === 3 ? 'maitrise' : 'libre');
+    const isLevelMilestone = !!(event.nodeMastered || event.nodeExpert);
+    const baseGold = rewardMode === 'revision' ? 8 : (rewardMode === 'maitrise' ? 2 : 5);
+    let bonusLabel = `+${baseGold} PO`;
+
+    if (isLevelMilestone) {
+      creditArchipelQuietly({ score: 1, total: 1, mode: rewardMode, levelUp: true });
+      bonusLabel = `+${baseGold + 40} PO · +1 💨`;
+    } else if (event.levelUp) {
+      creditArchipelQuietly({ score: 5, total: 5, mode: rewardMode, levelUp: false });
+      bonusLabel = `+${baseGold + 25} PO · +2 💨`;
+    } else {
+      creditArchipelQuietly({ score: 1, total: 1, mode: rewardMode, levelUp: false });
+    }
+
     fb.classList.add('ok');
     const lightningTag = isLightning ? ` ⚡ Éclair (${(elapsedMs / 1000).toFixed(1)} s) !` : '';
-    if (event.nodeExpert) fb.textContent = `👑 Niveau Expert atteint !${lightningTag}`;
+    const coinTag = ` 🪙 ${bonusLabel}`;
+    if (event.nodeExpert) fb.textContent = `👑 Niveau Expert atteint !${lightningTag}${coinTag}`;
     else if (event.nodeMastered)
-      fb.textContent = `🌟 Compétence maîtrisée ! Les nœuds suivants sont débloqués.${lightningTag}`;
+      fb.textContent = `🌟 Compétence maîtrisée ! Les nœuds suivants sont débloqués.${lightningTag}${coinTag}`;
     else if (event.levelUp)
-      fb.textContent = `🎉 Palier validé ! Passage au palier ${event.newSubLevel}/${nodeConfig.levels.length}.${lightningTag}`;
-    else fb.textContent = `Exact !${lightningTag || ' Continue sur ta lancée.'}`;
+      fb.textContent = `🎉 Palier validé ! Passage au palier ${event.newSubLevel}/${nodeConfig.levels.length}.${lightningTag}${coinTag}`;
+    else fb.textContent = `Exact !${lightningTag || ' Continue sur ta lancée.'}${coinTag}`;
     nextTimer = setTimeout(loadNextQuestion, event.nodeMastered || event.levelUp ? 1300 : 700);
   } else {
     fb.classList.add('ko');
@@ -1122,7 +1115,6 @@ function submitAnswer(rawValue) {
       hintBox.classList.remove('hidden');
     }
 
-    // Désactive temporairement la saisie et le QCM pour éviter une double validation
     document.querySelectorAll('#input-form button, #mcq-grid button').forEach((b) => {
       b.disabled = true;
     });
