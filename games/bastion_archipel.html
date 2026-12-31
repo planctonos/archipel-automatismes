@@ -166,7 +166,7 @@
         </div>
     </div>
 
-    <!-- Écran de verrouillage (accès réservé via le portail des automatismes) -->
+    <!-- Écran de verrouillage -->
     <div id="accessDeniedScreen" class="fixed inset-0 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md z-50">
         <div class="wood-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center text-amber-50">
             <div class="text-5xl mb-3">🔒</div>
@@ -245,7 +245,7 @@
         }
 
         /* =========================================================
-           1. ÉTAT & ÉCONOMIE (partage de l'or/bois avec Cap sur l'Archipel)
+           1. ÉTAT & ÉCONOMIE
            ========================================================= */
         const SHARED_KEY = PLAYER_CODE ? `cap_archipel_save_v2_${PLAYER_CODE}` : 'cap_archipel_save_v2';
         const BASTION_KEY = PLAYER_CODE ? `bastion_archipel_save_v1_${PLAYER_CODE}` : 'bastion_archipel_save_v1';
@@ -404,11 +404,58 @@
         }
 
         /* =========================================================
-           2. CANVAS & BOUCLE DE TOWER DEFENSE
+           2. CANVAS & ENVIRONNEMENT GRAPHIQUE
            ========================================================= */
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         let viewW = window.innerWidth, viewH = window.innerHeight;
+
+        let glints = [];
+        let swells = [];
+        let cloudShadows = [];
+        let islandShape = [];
+        let palmDecor = [];
+
+        function initDecor() {
+            glints = Array.from({ length: 22 }, () => ({
+                x: Math.random() * viewW,
+                y: Math.random() * viewH,
+                len: 20 + Math.random() * 34,
+                phase: Math.random() * Math.PI * 2,
+                rate: 0.7 + Math.random() * 0.9
+            }));
+            swells = Array.from({ length: 9 }, () => ({
+                x: Math.random() * viewW,
+                y: Math.random() * viewH,
+                rx: 120 + Math.random() * 180,
+                ry: 45 + Math.random() * 60,
+                alpha: 0.03 + Math.random() * 0.035,
+                phase: Math.random() * Math.PI * 2
+            }));
+            cloudShadows = Array.from({ length: 3 }, () => ({
+                x: Math.random() * viewW,
+                y: Math.random() * viewH,
+                rx: 160 + Math.random() * 120,
+                ry: 80 + Math.random() * 60,
+                speed: 10 + Math.random() * 10
+            }));
+            // Contour organique fixe de l'île (en angles normalisés)
+            const segs = 28;
+            islandShape = Array.from({ length: segs }, (_, i) => {
+                const a = (i / segs) * Math.PI * 2;
+                const wobble = 1 + Math.sin(a * 3) * 0.045 + Math.cos(a * 5 + 0.8) * 0.03;
+                return { a, wobble };
+            });
+            // Palmiers décoratifs en périphérie de l'île
+            palmDecor = [
+                { a: -2.4, d: 0.72, s: 11, p: 0.2 },
+                { a: -0.7, d: 0.74, s: 10, p: 1.5 },
+                { a: 0.6, d: 0.73, s: 12, p: 2.8 },
+                { a: 2.3, d: 0.72, s: 10, p: 4.1 },
+                { a: 3.0, d: 0.76, s: 9, p: 5.0 },
+                { a: -0.1, d: 0.77, s: 9, p: 0.9 }
+            ];
+        }
 
         function resize() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -419,19 +466,22 @@
             canvas.style.width = viewW + 'px';
             canvas.style.height = viewH + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            initDecor();
         }
         window.addEventListener('resize', resize);
         resize();
 
-        let mode = 'hub'; // 'hub' | 'playing'
+        let mode = 'hub';
         let waveActive = false;
         let spawnQueue = [];
         let spawnTimer = 0;
         let enemies = [];
         let shots = [];
         let particles = [];
+        let floatingTexts = [];
         let selectedSlotId = null;
         let globalTime = 0;
+        let screenShake = 0;
         let lastTime = performance.now();
 
         let toastTimer = null;
@@ -441,6 +491,10 @@
             el.classList.remove('hidden');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function addFloatingText(x, y, text, color = '#fde047', size = 14) {
+            floatingTexts.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
         }
 
         function refreshUI() {
@@ -499,7 +553,7 @@
                         if ((sharedState.gold || 0) < def.gold || (sharedState.wood || 0) < def.wood) return;
                         sharedState.gold -= def.gold;
                         sharedState.wood -= def.wood;
-                        slot.tower = { type: key, level: 1, cd: 0 };
+                        slot.tower = { type: key, level: 1, cd: 0, angle: 0, recoil: 0 };
                         saveLocal();
                         syncToSupabase();
                         refreshUI();
@@ -573,10 +627,10 @@
             const cx = viewW / 2, cy = viewH / 2;
             const scale = 1 + (w - 1) * 0.22;
             const stats = {
-                boat:    { hp: 40 * scale, speed: 58, reward: 6, wood: 0, dmg: 1, r: 9, color: '#fbbf24' },
-                brig:    { hp: 75 * scale, speed: 42, reward: 10, wood: 0.25, dmg: 1, r: 12, color: '#dc2626' },
-                frigate: { hp: 145 * scale, speed: 30, reward: 18, wood: 0.45, dmg: 2, r: 15, color: '#334155' },
-                boss:    { hp: 420 * scale, speed: 24, reward: 55, wood: 1, dmg: 4, r: 22, color: '#7f1d1d' }
+                boat:    { hp: 40 * scale, speed: 58, reward: 6, wood: 0, dmg: 1, r: 12 },
+                brig:    { hp: 75 * scale, speed: 42, reward: 10, wood: 0.25, dmg: 1, r: 16 },
+                frigate: { hp: 145 * scale, speed: 30, reward: 18, wood: 0.45, dmg: 2, r: 20 },
+                boss:    { hp: 420 * scale, speed: 24, reward: 55, wood: 1, dmg: 4, r: 28 }
             }[kind];
 
             enemies.push({
@@ -590,21 +644,50 @@
                 woodChance: stats.wood,
                 dmg: stats.dmg,
                 r: stats.r,
-                color: stats.color,
-                slowTimer: 0
+                slowTimer: 0,
+                wobble: Math.random() * Math.PI * 2,
+                heading: angle + Math.PI
             });
         }
 
-        function spawnParticles(x, y, color, count = 8) {
+        function spawnParticles(x, y, color, count = 8, speed = 80) {
             for (let i = 0; i < count; i++) {
                 const a = Math.random() * Math.PI * 2;
-                const s = 30 + Math.random() * 80;
-                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45, maxLife: 0.45, color });
+                const s = (0.35 + Math.random() * 0.65) * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s,
+                    life: 0.4 + Math.random() * 0.35,
+                    maxLife: 0.75,
+                    size: 2.5 + Math.random() * 3.5,
+                    color
+                });
             }
         }
 
         function update(dt) {
             globalTime += dt;
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 24);
+
+            cloudShadows.forEach(c => {
+                c.x += c.speed * dt;
+                c.y += c.speed * 0.35 * dt;
+                if (c.x - c.rx > viewW + 100) { c.x = -c.rx - 80; c.y = Math.random() * viewH; }
+                if (c.y - c.ry > viewH + 100) { c.y = -c.ry - 80; }
+            });
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 36 * dt; ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
             if (mode !== 'playing') return;
 
             const cx = viewW / 2, cy = viewH / 2;
@@ -617,7 +700,6 @@
                         spawnTimer = Math.max(0.55, 1.15 - bastionState.currentWave * 0.04);
                     }
                 } else if (enemies.length === 0) {
-                    // Vague terminée !
                     waveActive = false;
                     const bonusGold = 15 + bastionState.currentWave * 5;
                     sharedState.gold = (sharedState.gold || 0) + bonusGold;
@@ -634,19 +716,23 @@
                 }
             }
 
-            // Ennemis vers la citadelle
             for (let i = enemies.length - 1; i >= 0; i--) {
                 const e = enemies[i];
+                e.wobble += dt * 4.2;
                 if (e.slowTimer > 0) e.slowTimer -= dt;
                 const spd = e.slowTimer > 0 ? e.speed * 0.5 : e.speed;
                 const dx = cx - e.x, dy = cy - e.y;
                 const dist = Math.hypot(dx, dy) || 1;
+                e.heading = Math.atan2(dy, dx);
                 e.x += (dx / dist) * spd * dt;
                 e.y += (dy / dist) * spd * dt;
 
-                if (dist < 42) {
+                if (dist < 48) {
                     bastionState.hp = Math.max(0, bastionState.hp - e.dmg);
-                    spawnParticles(e.x, e.y, '#ef4444', 12);
+                    screenShake = Math.max(screenShake, 9);
+                    spawnParticles(e.x, e.y, '#ef4444', 14, 120);
+                    spawnParticles(e.x, e.y, '#f8fafc', 8, 90);
+                    addFloatingText(cx, cy - 42, `-${e.dmg} ❤️`, '#f87171', 16);
                     enemies.splice(i, 1);
                     refreshUI();
                     if (bastionState.hp <= 0) {
@@ -665,13 +751,12 @@
                 }
             }
 
-            // Tours
             bastionState.slots.forEach(slot => {
                 if (!slot.tower) return;
                 const def = TOWER_DEFS[slot.tower.type];
                 const sx = slot.nx * viewW, sy = slot.ny * viewH;
-                slot.tower.cd = Math.max(0, slot.tower.cd - dt);
-                if (slot.tower.cd > 0) return;
+                slot.tower.cd = Math.max(0, (slot.tower.cd || 0) - dt);
+                slot.tower.recoil = Math.max(0, (slot.tower.recoil || 0) - dt * 6);
 
                 let target = null, bestDist = def.range;
                 for (const e of enemies) {
@@ -679,22 +764,30 @@
                     if (d <= bestDist) { bestDist = d; target = e; }
                 }
                 if (target) {
-                    const lvlMult = 1 + (slot.tower.level - 1) * 0.45;
-                    slot.tower.cd = 1 / (def.rate * (1 + (slot.tower.level - 1) * 0.12));
-                    shots.push({
-                        x: sx, y: sy,
-                        tx: target.x, ty: target.y,
-                        target,
-                        speed: 380,
-                        damage: def.damage * lvlMult,
-                        splash: def.splash || 0,
-                        slow: def.slow || 0,
-                        color: def.color
-                    });
+                    slot.tower.angle = Math.atan2(target.y - sy, target.x - sx);
+                    if (slot.tower.cd <= 0) {
+                        const lvlMult = 1 + (slot.tower.level - 1) * 0.45;
+                        slot.tower.cd = 1 / (def.rate * (1 + (slot.tower.level - 1) * 0.12));
+                        slot.tower.recoil = 1;
+                        shots.push({
+                            type: slot.tower.type,
+                            x: sx + Math.cos(slot.tower.angle) * 16,
+                            y: sy + Math.sin(slot.tower.angle) * 16,
+                            tx: target.x, ty: target.y,
+                            target,
+                            speed: slot.tower.type === 'solar' ? 560 : 390,
+                            damage: def.damage * lvlMult,
+                            splash: def.splash || 0,
+                            slow: def.slow || 0,
+                            color: def.color
+                        });
+                        if (slot.tower.type === 'cannon' || slot.tower.type === 'mortar') {
+                            spawnParticles(sx + Math.cos(slot.tower.angle) * 18, sy + Math.sin(slot.tower.angle) * 18, '#f8fafc', 4, 45);
+                        }
+                    }
                 }
             });
 
-            // Projectiles
             for (let i = shots.length - 1; i >= 0; i--) {
                 const s = shots[i];
                 if (s.target && enemies.includes(s.target)) { s.tx = s.target.x; s.ty = s.target.y; }
@@ -703,22 +796,28 @@
                 if (dist < 14) {
                     const applyHit = (e) => {
                         e.hp -= s.damage;
-                        if (s.slow) e.slowTimer = 2.0;
+                        if (s.slow) e.slowTimer = 2.2;
                     };
                     if (s.splash > 0) {
                         enemies.forEach(e => { if (Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) applyHit(e); });
-                        spawnParticles(s.tx, s.ty, '#fb923c', 12);
+                        spawnParticles(s.tx, s.ty, '#fb923c', 14, 110);
+                        spawnParticles(s.tx, s.ty, '#fef08a', 8, 70);
                     } else if (s.target && enemies.includes(s.target)) {
                         applyHit(s.target);
-                        spawnParticles(s.tx, s.ty, s.color, 5);
+                        spawnParticles(s.tx, s.ty, s.type === 'frost' ? '#7dd3fc' : (s.type === 'solar' ? '#fef08a' : '#f8fafc'), 6, 65);
                     }
-                    // Nettoyage des ennemis détruits
                     for (let j = enemies.length - 1; j >= 0; j--) {
                         if (enemies[j].hp <= 0) {
                             const dead = enemies[j];
                             sharedState.gold = (sharedState.gold || 0) + dead.reward;
-                            if (Math.random() < dead.woodChance) sharedState.wood = (sharedState.wood || 0) + 1;
-                            spawnParticles(dead.x, dead.y, '#fde047', 10);
+                            let txt = `+${dead.reward} PO`;
+                            if (Math.random() < dead.woodChance) {
+                                sharedState.wood = (sharedState.wood || 0) + 1;
+                                txt += ' +1🪵';
+                            }
+                            addFloatingText(dead.x, dead.y - 10, txt, '#fde047', 13);
+                            spawnParticles(dead.x, dead.y, '#fbbf24', 12, 115);
+                            spawnParticles(dead.x, dead.y, '#991b1b', 8, 90);
                             enemies.splice(j, 1);
                             refreshUI();
                         }
@@ -729,109 +828,374 @@
                     s.y += (dy / dist) * s.speed * dt;
                 }
             }
-
-            // Particules
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-                if (p.life <= 0) particles.splice(i, 1);
-            }
         }
 
-        function render() {
-            const bg = ctx.createRadialGradient(viewW / 2, viewH / 2, 40, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.7);
-            bg.addColorStop(0, '#0f6a8c');
-            bg.addColorStop(0.55, '#0b4a69');
-            bg.addColorStop(1, '#072a40');
+        /* =========================================================
+           3. RENDU GRAPHIQUE AVANCÉ
+           ========================================================= */
+        function traceIslandPath(cx, cy, rx, ry, scale = 1) {
+            ctx.beginPath();
+            islandShape.forEach((pt, idx) => {
+                const px = cx + Math.cos(pt.a) * rx * pt.wobble * scale;
+                const py = cy + Math.sin(pt.a) * ry * pt.wobble * scale;
+                idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+        }
+
+        function drawOcean() {
+            const cx = viewW / 2, cy = viewH / 2;
+            const bg = ctx.createRadialGradient(cx, cy, 40, cx, cy, Math.max(viewW, viewH) * 0.72);
+            bg.addColorStop(0, '#0f7499');
+            bg.addColorStop(0.45, '#0b5170');
+            bg.addColorStop(1, '#06263a');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, viewW, viewH);
 
-            // Île centrale
+            // Houle douce
+            swells.forEach(s => {
+                const rScale = 1 + Math.sin(globalTime * 0.8 + s.phase) * 0.05;
+                ctx.fillStyle = `rgba(125, 211, 252, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.ellipse(s.x, s.y, s.rx * rScale, s.ry * rScale, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Risées scintillantes
+            glints.forEach(g => {
+                const a = Math.max(0, Math.sin(globalTime * g.rate + g.phase)) * 0.2;
+                if (a <= 0.01) return;
+                ctx.strokeStyle = `rgba(224, 242, 254, ${a})`;
+                ctx.lineWidth = 1.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(g.x - g.len / 2, g.y);
+                ctx.quadraticCurveTo(g.x, g.y - 3, g.x + g.len / 2, g.y);
+                ctx.stroke();
+            });
+
+            // Ombres de nuages
+            cloudShadows.forEach(c => {
+                const g = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.rx);
+                g.addColorStop(0, 'rgba(2, 16, 32, 0.14)');
+                g.addColorStop(1, 'rgba(2, 16, 32, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawPalm(x, y, size, phase) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.sin(globalTime * 1.6 + phase) * 0.07);
+            // Ombre portée
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.beginPath(); ctx.ellipse(4, 5, size * 0.75, size * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+            for (let f = 0; f < 5; f++) {
+                ctx.save();
+                ctx.rotate((f / 5) * Math.PI * 2);
+                ctx.fillStyle = f % 2 === 0 ? '#15803d' : '#16a34a';
+                ctx.beginPath();
+                ctx.ellipse(size * 0.55, 0, size * 0.62, size * 0.22, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawIslandAndCitadel() {
             const cx = viewW / 2, cy = viewH / 2;
-            const rx = Math.min(viewW * 0.24, 210);
-            const ry = Math.min(viewH * 0.24, 175);
+            const rx = Math.min(viewW * 0.24, 215);
+            const ry = Math.min(viewH * 0.24, 180);
 
-            // Écume
-            const pulse = 1.07 + Math.sin(globalTime * 2.2) * 0.025;
-            ctx.fillStyle = 'rgba(224, 242, 254, 0.25)';
-            ctx.beginPath(); ctx.ellipse(cx, cy, rx * pulse, ry * pulse, 0, 0, Math.PI * 2); ctx.fill();
+            // Haut-fond turquoise
+            traceIslandPath(cx, cy, rx, ry, 1.18);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.fill();
 
-            // Plage
-            ctx.fillStyle = '#e6c585'; ctx.strokeStyle = '#c29951'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Écume pulsante
+            const foamScale = 1.07 + Math.sin(globalTime * 2.1) * 0.025;
+            traceIslandPath(cx, cy, rx, ry, foamScale);
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.34)';
+            ctx.fill();
 
-            // Herbe
-            ctx.fillStyle = '#2d8a4e';
-            ctx.beginPath(); ctx.ellipse(cx, cy, rx * 0.84, ry * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+            // Plage de sable avec dégradé
+            const sandGrad = ctx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.2, rx * 0.1, cx, cy, rx * 1.05);
+            sandGrad.addColorStop(0, '#f3d9a4');
+            sandGrad.addColorStop(1, '#cfa45c');
+            traceIslandPath(cx, cy, rx, ry, 1.0);
+            ctx.fillStyle = sandGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#b0843e';
+            ctx.lineWidth = 3;
+            ctx.stroke();
 
-            // Citadelle centrale
-            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('🏰', cx, cy + 1);
+            // Plateau herbeux central
+            const grassGrad = ctx.createRadialGradient(cx - rx * 0.15, cy - ry * 0.15, rx * 0.08, cx, cy, rx * 0.85);
+            grassGrad.addColorStop(0, '#4ade80');
+            grassGrad.addColorStop(0.55, '#22c55e');
+            grassGrad.addColorStop(1, '#15803d');
+            traceIslandPath(cx, cy, rx, ry, 0.82);
+            ctx.fillStyle = grassGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#166534';
+            ctx.lineWidth = 2;
+            ctx.stroke();
 
-            // Emplacements de défense
+            // Sentiers de pierre reliant la citadelle aux emplacements
+            ctx.strokeStyle = 'rgba(214, 211, 209, 0.55)';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
             bastionState.slots.forEach(slot => {
-                const sx = slot.nx * viewW, sy = slot.ny * viewH;
-                const isSel = slot.id === selectedSlotId;
-                ctx.save();
-                ctx.translate(sx, sy);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(slot.nx * viewW, slot.ny * viewH);
+                ctx.stroke();
+            });
 
-                if (isSel && slot.tower) {
-                    const def = TOWER_DEFS[slot.tower.type];
-                    ctx.strokeStyle = 'rgba(254, 240, 138, 0.35)';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.arc(0, 0, def.range, 0, Math.PI * 2); ctx.stroke();
-                }
+            // Palmiers décoratifs
+            palmDecor.forEach(p => {
+                drawPalm(cx + Math.cos(p.a) * rx * p.d, cy + Math.sin(p.a) * ry * p.d, p.s, p.p);
+            });
 
-                ctx.fillStyle = !slot.unlocked ? 'rgba(15, 23, 42, 0.45)' : (slot.tower ? TOWER_DEFS[slot.tower.type].color : 'rgba(254, 243, 199, 0.65)');
-                ctx.strokeStyle = isSel ? '#fde047' : '#3b2610';
+            // Citadelle centrale (fortin en pierre avec 4 tourelles d'angle)
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.beginPath(); ctx.ellipse(4, 7, 36, 36, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Base carrée crénelée
+            ctx.fillStyle = '#cbd5e1';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-24, -24, 48, 48, 8);
+            ctx.fill(); ctx.stroke();
+
+            // 4 tourelles d'angle
+            [[-22, -22], [22, -22], [-22, 22], [22, 22]].forEach(([tx, ty]) => {
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#b45309';
+                ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Donjon central & bannière
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+            // Drapeau animé
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(0, -10);
+            ctx.lineTo(14 + Math.sin(globalTime * 7) * 2.5, -5);
+            ctx.lineTo(0, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawTower(slot) {
+            const sx = slot.nx * viewW, sy = slot.ny * viewH;
+            const isSel = slot.id === selectedSlotId;
+            ctx.save();
+            ctx.translate(sx, sy);
+
+            if (isSel && slot.tower) {
+                const def = TOWER_DEFS[slot.tower.type];
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.08)';
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 0, def.range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+
+            if (!slot.unlocked) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🔒', 0, 1);
+                ctx.restore();
+                return;
+            }
+
+            if (!slot.tower) {
+                ctx.fillStyle = isSel ? 'rgba(253, 224, 71, 0.45)' : 'rgba(254, 243, 199, 0.75)';
+                ctx.strokeStyle = isSel ? '#f59e0b' : '#92622a';
                 ctx.lineWidth = isSel ? 3.5 : 2;
-                ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-                ctx.font = '20px sans-serif';
+                ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.font = 'bold 20px Fredoka'; ctx.fillStyle = '#78350f';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                if (!slot.unlocked) ctx.fillText('🔒', 0, 1);
-                else if (!slot.tower) ctx.fillText('➕', 0, 1);
-                else {
-                    ctx.fillText(TOWER_DEFS[slot.tower.type].icon, 0, 1);
-                    ctx.font = 'bold 10px Nunito';
-                    ctx.fillStyle = '#fde047';
-                    ctx.fillText(`N${slot.tower.level}`, 0, 27);
+                ctx.fillText('+', 0, 1);
+                ctx.restore();
+                return;
+            }
+
+            // Socle en pierre avec ombre
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+            ctx.beginPath(); ctx.ellipse(3, 5, 22, 22, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.strokeStyle = isSel ? '#fde047' : '#334155';
+            ctx.lineWidth = isSel ? 3.5 : 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            const rec = (slot.tower.recoil || 0) * 4;
+            ctx.save();
+            ctx.rotate(slot.tower.angle || 0);
+            if (slot.tower.type === 'cannon') {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-2 - rec, -5, 22, 10);
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(16 - rec, -5.5, 4, 11);
+                ctx.fillStyle = '#475569';
+                ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+            } else if (slot.tower.type === 'mortar') {
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.arc(2 - rec * 0.5, 0, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.arc(2 - rec * 0.5, 0, 3, 0, Math.PI * 2); ctx.fill();
+            } else if (slot.tower.type === 'frost') {
+                ctx.fillStyle = '#0ea5e9';
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let k = 0; k < 6; k++) {
+                    const a = (k / 6) * Math.PI * 2 + globalTime * 0.6;
+                    const rr = k % 2 === 0 ? 12 : 7;
+                    k === 0 ? ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
                 }
-                ctx.restore();
-            });
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+                // Phare solaire
+                const pulse = 1 + Math.sin(globalTime * 6) * 0.12;
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+                ctx.beginPath(); ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
 
-            // Ennemis
-            enemies.forEach(e => {
-                ctx.save();
-                ctx.translate(e.x, e.y);
-                ctx.fillStyle = e.color;
-                ctx.strokeStyle = e.slowTimer > 0 ? '#38bdf8' : '#0f172a';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                // Barre de vie
-                const bw = e.r * 2.2;
-                ctx.fillStyle = 'rgba(15,23,42,0.75)';
-                ctx.fillRect(-bw / 2, -e.r - 9, bw, 4);
-                ctx.fillStyle = '#22c55e';
-                ctx.fillRect(-bw / 2, -e.r - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
-                ctx.restore();
-            });
+            // Étoiles de niveau
+            for (let s = 0; s < slot.tower.level; s++) {
+                const ox = (s - (slot.tower.level - 1) / 2) * 9;
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.arc(ox, 23, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.restore();
+        }
 
-            // Projectiles
+        function drawEnemyShip(e) {
+            ctx.save();
+            ctx.translate(e.x, e.y);
+
+            // Sillage derrière le navire
+            ctx.save();
+            ctx.rotate(e.heading + Math.PI / 2);
+            ctx.strokeStyle = 'rgba(224, 242, 254, 0.38)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-e.r * 0.4, e.r * 0.8);
+            ctx.lineTo(-e.r * 0.8, e.r * 1.6);
+            ctx.moveTo(e.r * 0.4, e.r * 0.8);
+            ctx.lineTo(e.r * 0.8, e.r * 1.6);
+            ctx.stroke();
+
+            // Ombre
+            ctx.fillStyle = 'rgba(2, 12, 24, 0.32)';
+            ctx.beginPath(); ctx.ellipse(3, 4, e.r * 0.65, e.r * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Coque orientée vers la citadelle
+            const hullColor = e.kind === 'boat' ? '#92400e' : (e.kind === 'brig' ? '#7f1d1d' : (e.kind === 'frigate' ? '#334155' : '#1e1b4b'));
+            const sailColor = e.kind === 'boat' ? '#fef3c7' : (e.kind === 'brig' ? '#dc2626' : (e.kind === 'frigate' ? '#0f172a' : '#7e22ce'));
+            const borderColor = e.slowTimer > 0 ? '#38bdf8' : '#0f172a';
+
+            ctx.fillStyle = hullColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -e.r * 1.15);
+            ctx.quadraticCurveTo(e.r * 0.72, -e.r * 0.25, e.r * 0.52, e.r * 0.85);
+            ctx.quadraticCurveTo(0, e.r * 1.05, -e.r * 0.52, e.r * 0.85);
+            ctx.quadraticCurveTo(-e.r * 0.72, -e.r * 0.25, 0, -e.r * 1.15);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Voile
+            ctx.fillStyle = sailColor;
+            ctx.strokeStyle = e.kind === 'boss' ? '#facc15' : '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-e.r * 0.75, 2);
+            ctx.quadraticCurveTo(0, -e.r * 0.65, e.r * 0.75, 2);
+            ctx.quadraticCurveTo(0, -e.r * 0.15, -e.r * 0.75, 2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+
+            // Barre de vie (non tournée)
+            const bw = e.r * 2.1;
+            const ratio = Math.max(0, e.hp / e.maxHp);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.fillRect(-bw / 2, -e.r - 12, bw, 4.5);
+            ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#f59e0b' : '#ef4444');
+            ctx.fillRect(-bw / 2, -e.r - 12, bw * ratio, 4.5);
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.save();
+            if (screenShake > 0) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            drawOcean();
+            drawIslandAndCitadel();
+            bastionState.slots.forEach(drawTower);
+            enemies.forEach(drawEnemyShip);
+
             shots.forEach(s => {
-                ctx.fillStyle = s.color;
-                ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = s.type === 'frost' ? '#38bdf8' : (s.type === 'solar' ? '#fde047' : '#0f172a');
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.type === 'mortar' ? 6 : 4.5, 0, Math.PI * 2); ctx.fill();
+                if (s.type === 'cannon' || s.type === 'mortar') {
+                    ctx.fillStyle = '#fb923c';
+                    ctx.beginPath(); ctx.arc(s.x - 1.5, s.y - 1.5, 2, 0, Math.PI * 2); ctx.fill();
+                }
             });
 
-            // Particules
             particles.forEach(p => {
                 ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
                 ctx.fillStyle = p.color;
-                ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
             });
             ctx.globalAlpha = 1;
+
+            floatingTexts.forEach(ft => {
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = `800 ${ft.size}px 'Fredoka', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.lineWidth = 3.5;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
         }
 
         function loop(now) {
@@ -842,7 +1206,6 @@
             requestAnimationFrame(loop);
         }
 
-        // Interaction clic/tactile sur les emplacements
         canvas.addEventListener('pointerdown', (e) => {
             if (mode !== 'playing') return;
             const rect = canvas.getBoundingClientRect();
@@ -856,7 +1219,6 @@
             }
         });
 
-        // Événements UI
         document.getElementById('btnPlay').addEventListener('click', () => {
             if (!accessGranted) { verifyPortalAccess(); return; }
             mode = 'playing';
