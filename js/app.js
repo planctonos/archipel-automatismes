@@ -20,11 +20,6 @@ import { renderNumberLine } from './ui/droite_svg.js';
 import {
   getOrCreateProfile,
   syncNodeToSupabase,
-  loadProgressFromSupabase
-} from './storage/supabase_sync.js';
-import {
-  getOrCreateProfile,
-  syncNodeToSupabase,
   loadProgressFromSupabase,
   logHistoryToSupabase
 } from './storage/supabase_sync.js';
