@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cap sur l'Archipel — Runner Maritime</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement silencieux de la configuration partagée du Portail Maths -->
+    <script src="./shared/config.js" onerror="window.PORTAIL_CONFIG = window.PORTAIL_CONFIG || {};"></script>
+    <script src="../../shared/config.js" onerror="void 0;"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            background: #0c4a6e;
+            touch-action: none;
+        }
+        h1, h2, h3, .font-title { font-family: 'Fredoka', sans-serif; }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .wood-panel {
+            background: linear-gradient(180deg, rgba(15, 34, 54, 0.90) 0%, rgba(9, 24, 39, 0.94) 100%);
+            border: 2px solid rgba(217, 164, 65, 0.65);
+            box-shadow: 0 12px 32px rgba(2, 12, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+        .parchment {
+            background: linear-gradient(180deg, #fdf6e3 0%, #f5e6c8 100%);
+            border: 3px solid #92622a;
+            box-shadow: 0 18px 48px rgba(2, 12, 24, 0.65), inset 0 0 24px rgba(146, 98, 42, 0.15);
+            color: #3b2610;
+        }
+        .btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            border: 2px solid #fef08a;
+            color: #291503;
+            box-shadow: 0 5px 0 #92400e, 0 8px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #92400e, 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-teal {
+            background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+            border: 2px solid #99f6e4;
+            color: #f0fdfa;
+            box-shadow: 0 5px 0 #115e59, 0 8px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-teal:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #115e59;
+        }
+        .btn-slate {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 2px solid #64748b;
+            color: #f1f5f9;
+            box-shadow: 0 4px 0 #0f172a;
+            transition: transform 0.08s ease;
+        }
+        .btn-slate:active { transform: translateY(2px); }
+    </style>
+</head>
+<body class="relative w-full h-full">
+
+    <!-- Canvas plein écran -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD en jeu -->
+    <div id="hud" class="hidden pointer-events-none fixed inset-x-0 top-0 p-3 sm:p-4 flex items-start justify-between gap-2 z-20">
+        <div class="wood-panel rounded-2xl px-3 py-2 flex items-center gap-3 text-amber-50">
+            <div class="flex items-center gap-1" id="hudHearts" title="Points de coque"></div>
+            <div class="h-5 w-px bg-amber-400/30"></div>
+            <div class="text-sm sm:text-base font-extrabold tracking-wide text-amber-300">
+                <span id="hudDist">0</span> m
+            </div>
+        </div>
+
+        <div class="wood-panel rounded-2xl px-3 py-2 flex items-center gap-3 text-amber-50 text-sm font-bold">
+            <span class="text-yellow-300">🪙 <span id="hudGold">0</span></span>
+            <span class="text-amber-200">🪵 <span id="hudWood">0</span></span>
+        </div>
+    </div>
+
+    <!-- Bouton Canon en jeu (tactile + indicateur) -->
+    <div id="cannonHud" class="hidden fixed bottom-5 right-5 z-20">
+        <button id="btnFireCannon" class="btn-gold rounded-full w-16 h-16 sm:w-20 sm:h-20 flex flex-col items-center justify-center font-title font-bold text-xs sm:text-sm cursor-pointer">
+            <span class="text-2xl leading-none">💣</span>
+            <span id="cannonStatus" class="text-[11px] font-extrabold mt-0.5">PRÊT</span>
+        </button>
+    </div>
+
+    <!-- Hub / Le Port -->
+    <div id="hubScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 z-30">
+        <div class="wood-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center text-amber-50">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                ⚓ Port de l'Archipel
+            </div>
+            <h1 class="font-title text-3xl sm:text-4xl font-bold text-amber-300 drop-shadow mb-2">
+                Cap sur l'Archipel
+            </h1>
+            <p class="text-sky-100/90 text-sm mb-4">
+                Esquive les récifs, coule les frégates ennemies et ramasse des doublons pour améliorer ton navire !
+            </p>
+
+            <!-- Badge joueur connecté -->
+            <div id="playerBadge" class="hidden mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold">
+                🧭 Capitaine : <span id="playerCodeLabel" class="text-amber-300 font-extrabold"></span>
+            </div>
+
+            <!-- Ressources du joueur -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-2.5">
+                    <div class="text-xs text-sky-200/80">Pièces d'Or</div>
+                    <div class="text-lg font-extrabold text-yellow-300">🪙 <span id="hubGold">120</span></div>
+                </div>
+                <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-2.5">
+                    <div class="text-xs text-sky-200/80">Bois flotté</div>
+                    <div class="text-lg font-extrabold text-amber-200">🪵 <span id="hubWood">0</span></div>
+                </div>
+                <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-2.5">
+                    <div class="text-xs text-sky-200/80">Vents</div>
+                    <div class="text-lg font-extrabold text-teal-300">💨 <span id="hubEnergy">5</span></div>
+                </div>
+            </div>
+
+            <div class="text-xs text-sky-200/80 mb-5">
+                Record de navigation : <span id="hubBest" class="font-extrabold text-amber-300">0 m</span>
+                <span id="hubRank" class="hidden ml-2 text-teal-300 font-bold"></span>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button id="btnPlay" class="btn-gold rounded-2xl py-3.5 px-6 font-title text-xl font-bold cursor-pointer">
+                    ⛵ Lever l'ancre (1 Vent)
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btnOpenShop" class="btn-teal rounded-2xl py-2.5 px-4 font-title text-base font-bold cursor-pointer">
+                        🛠️ Atelier
+                    </button>
+                    <button id="btnOpenLeaderboard" class="btn-teal rounded-2xl py-2.5 px-4 font-title text-base font-bold cursor-pointer">
+                        🏆 Classement
+                    </button>
+                </div>
+                <button id="btnReturnArchipel" class="btn-slate rounded-2xl py-2.5 px-4 font-title text-sm font-bold cursor-pointer">
+                    🗺️ Retour à l'Archipel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Atelier du Port (Boutique) -->
+    <div id="shopScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm z-40">
+        <div class="parchment rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-title text-2xl font-bold text-amber-950">🛠️ Atelier du Port</h2>
+                <div class="flex items-center gap-3">
+                    <span class="font-extrabold text-amber-900 bg-amber-200/80 px-3 py-1 rounded-full border border-amber-600/40">
+                        🪙 <span id="shopGold">0</span>
+                    </span>
+                    <button id="btnCloseShop" class="w-9 h-9 rounded-full bg-amber-900/15 hover:bg-amber-900/25 font-bold text-amber-950 cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <h3 class="font-title text-sm uppercase tracking-wider text-amber-800 mb-2">Améliorations du Navire</h3>
+            <div id="shopUpgrades" class="space-y-2.5 mb-5"></div>
+
+            <h3 class="font-title text-sm uppercase tracking-wider text-amber-800 mb-2">Cosmétiques</h3>
+            <div id="shopCosmetics" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+    </div>
+
+    <!-- Classement des Meilleurs Scores -->
+    <div id="leaderboardScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm z-40">
+        <div class="parchment rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-title text-2xl font-bold text-amber-950">🏆 Meilleurs Scores</h2>
+                <button id="btnCloseLeaderboard" class="w-9 h-9 rounded-full bg-amber-900/15 hover:bg-amber-900/25 font-bold text-amber-950 cursor-pointer">✕</button>
+            </div>
+
+            <div id="leaderboardMe" class="hidden mb-3 px-3 py-2 rounded-xl bg-teal-700/15 border border-teal-700/30 text-teal-950 text-xs sm:text-sm font-bold text-center"></div>
+
+            <div id="leaderboardList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Écran de fin de run -->
+    <div id="endScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm z-40">
+        <div class="parchment rounded-3xl p-6 max-w-sm w-full text-center">
+            <div class="text-4xl mb-2">⚓</div>
+            <h2 class="font-title text-2xl font-bold text-amber-950 mb-1">Fin de la traversée</h2>
+            <p class="text-sm text-amber-900/80 mb-4">Ton navire est de retour au port.</p>
+
+            <div class="bg-amber-900/10 rounded-2xl p-4 space-y-2 mb-5 text-sm font-bold text-amber-950">
+                <div class="flex justify-between"><span>Distance parcourue</span><span id="endDist">0 m</span></div>
+                <div class="flex justify-between"><span>Pièces d'Or gagnées</span><span class="text-amber-700">+<span id="endGold">0</span> 🪙</span></div>
+                <div class="flex justify-between"><span>Bois flotté récupéré</span><span class="text-amber-800">+<span id="endWood">0</span> 🪵</span></div>
+                <div id="endNewBest" class="hidden text-emerald-700 font-extrabold pt-1 border-t border-amber-900/20">
+                    🏆 Nouveau record personnel !
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <button id="btnReplay" class="btn-gold rounded-2xl py-3 font-title text-lg font-bold cursor-pointer">
+                    ⛵ Repartir (1 Vent)
+                </button>
+                <button id="btnEndLeaderboard" class="btn-teal rounded-2xl py-2.5 font-title text-base font-bold cursor-pointer">
+                    🏆 Voir le classement
+                </button>
+                <button id="btnBackHub" class="btn-slate rounded-2xl py-2.5 font-title text-base font-bold cursor-pointer">
+                    Retour au Port
+                </button>
+            </div>
+        </div>
+    </div>
+
+        <!-- Écran de verrouillage (accès réservé via le portail des automatismes) -->
+    <div id="accessDeniedScreen" class="fixed inset-0 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md z-50">
+        <div class="wood-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center text-amber-50">
+            <div class="text-5xl mb-3">🔒</div>
+            <h2 class="font-title text-2xl sm:text-3xl font-bold text-amber-300 mb-2">
+                Accès réservé
+            </h2>
+            <p id="accessDeniedMsg" class="text-sky-100/90 text-sm mb-6">
+                Vérification de ton identifiant Capitaine en cours…
+            </p>
+            <button id="btnDeniedReturn" class="btn-gold rounded-2xl py-3 px-6 font-title text-base font-bold cursor-pointer">
+                🗺️ Retourner au portail
+            </button>
+        </div>
+    </div>
+
+    <!-- Message Toast discret -->
+    <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 wood-panel text-amber-200 px-4 py-2 rounded-full text-sm font-bold z-50"></div>
+
+    <script>
+        /* =========================================================
+           0. INTÉGRATION PLATEFORME & SUPABASE (via shared/config.js)
+           ========================================================= */
+        const urlParams = new URLSearchParams(window.location.search);
+        const PLAYER_CODE = (
+            urlParams.get('code') ||
+            localStorage.getItem('portail_maths_student_code') ||
+            localStorage.getItem('code_eleve') ||
+            ''
+        ).trim().toUpperCase() || null;
+
+        // Détection d'accès direct : le jeu doit être lancé depuis le portail (iframe ou paramètre ?code= transmis)
+        const LAUNCHED_FROM_PORTAL = (window.parent !== window) || urlParams.has('code');
+        let accessGranted = false;
+
+        function blockAccess(reason) {
+            accessGranted = false;
+            const screen = document.getElementById('accessDeniedScreen');
+            const msg = document.getElementById('accessDeniedMsg');
+            const hub = document.getElementById('hubScreen');
+            if (hub) hub.classList.add('hidden');
+            if (msg) msg.textContent = reason;
+            if (screen) screen.classList.remove('hidden');
+        }
+
+        function grantAccess() {
+            accessGranted = true;
+            const screen = document.getElementById('accessDeniedScreen');
+            const hub = document.getElementById('hubScreen');
+            if (screen) screen.classList.add('hidden');
+            if (hub && mode === 'hub') hub.classList.remove('hidden');
+        }
+
+        async function verifyPortalAccess() {
+            if (!LAUNCHED_FROM_PORTAL) {
+                blockAccess("Ce jeu est uniquement accessible depuis le portail des automatismes.");
+                return false;
+            }
+            if (!PLAYER_CODE) {
+                blockAccess("Aucun identifiant élève détecté. Connecte-toi d'abord sur le portail des automatismes.");
+                return false;
+            }
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+                blockAccess("Impossible de joindre la base de données (shared/config.js manquant).");
+                return false;
+            }
+
+            // Vérification stricte de l'existence du code_eleve dans auto_profils
+            const headers = {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_ANON_KEY
+            };
+            if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+                headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
+            }
+
+            try {
+                const res = await fetch(
+                    `${SUPABASE_URL}/rest/v1/auto_profils?select=code_eleve,archipel_best_distance,archipel_save&code_eleve=eq.${encodeURIComponent(PLAYER_CODE)}`,
+                    { method: 'GET', headers }
+                );
+                if (!res.ok) {
+                    blockAccess("Erreur lors de la vérification de ton identifiant auprès du serveur.");
+                    return false;
+                }
+                const rows = await res.json();
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    blockAccess(`L'identifiant « ${PLAYER_CODE} » n'est pas reconnu dans la base de données des automatismes.`);
+                    return false;
+                }
+
+                // Hydrater l'état local avec la sauvegarde Supabase si présente
+                const remote = rows[0];
+                if (remote.archipel_save && typeof remote.archipel_save === 'object' && Object.keys(remote.archipel_save).length > 0) {
+                    state = {
+                        ...structuredClone(DEFAULT_STATE),
+                        ...remote.archipel_save,
+                        upgrades: { ...DEFAULT_STATE.upgrades, ...(remote.archipel_save.upgrades || {}) }
+                    };
+                }
+                if (typeof remote.archipel_best_distance === 'number' && remote.archipel_best_distance > (state.bestDistance || 0)) {
+                    state.bestDistance = remote.archipel_best_distance;
+                }
+                saveState();
+                grantAccess();
+                refreshHubUI();
+                refreshRankBadge();
+                return true;
+            } catch {
+                blockAccess("Connexion impossible à la base de données. Vérifie ta connexion Internet.");
+                return false;
+            }
+        }
+
+        // Lecture depuis window.PORTAIL_CONFIG (shared/config.js)
+        const PORTAIL_CFG = window.PORTAIL_CONFIG || {};
+        const SUPABASE_URL = PORTAIL_CFG.SUPABASE_URL || window.SUPABASE_URL || '';
+        const SUPABASE_ANON_KEY = PORTAIL_CFG.SUPABASE_ANON_KEY || window.SUPABASE_ANON_KEY || '';
+
+        async function callRpc(fnName, payload) {
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+            const headers = {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_ANON_KEY
+            };
+            // Compatibilité clés sb_publishable_... (pas d'en-tête Bearer) et anciennes clés eyJ...
+            if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+                headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
+            }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch {
+                return null;
+            }
+        }
+
+        async function syncArchipelToSupabase() {
+            if (!PLAYER_CODE) return;
+            await callRpc('upsert_jeu_archipel', {
+                p_code_eleve: PLAYER_CODE,
+                p_best_distance: state.bestDistance || 0,
+                p_save: state
+            });
+        }
+
+        async function refreshRankBadge() {
+            const rankEl = document.getElementById('hubRank');
+            if (!rankEl || !PLAYER_CODE) return;
+            const data = await callRpc('get_classement_archipel', {
+                p_code_eleve: PLAYER_CODE,
+                p_limit: 1
+            });
+            if (data && data.me) {
+                rankEl.textContent = `• Rang #${data.me.rang} / ${data.me.total_joueurs}`;
+                rankEl.classList.remove('hidden');
+            }
+        }
+
+        async function loadLeaderboard() {
+            const listEl = document.getElementById('leaderboardList');
+            const meEl = document.getElementById('leaderboardMe');
+            if (!listEl || !meEl) return;
+
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+                meEl.classList.add('hidden');
+                listEl.innerHTML = '<div class="text-center text-xs text-amber-900/80 py-4">Classement indisponible hors connexion ou fichier shared/config.js introuvable.</div>';
+                return;
+            }
+
+            listEl.innerHTML = '<div class="text-center text-xs text-amber-900/70 py-4">Chargement du classement…</div>';
+            const data = await callRpc('get_classement_archipel', {
+                p_code_eleve: PLAYER_CODE,
+                p_limit: 10
+            });
+
+            if (!data || !data.top || data.top.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-amber-900/70 py-4">Aucun score enregistré pour le moment.</div>';
+                meEl.classList.add('hidden');
+                return;
+            }
+
+            listEl.innerHTML = data.top.map(row => {
+                const medal = row.rang === 1 ? '🥇' : row.rang === 2 ? '🥈' : row.rang === 3 ? '🥉' : `#${row.rang}`;
+                const highlight = row.is_me
+                    ? 'bg-amber-400/40 border-amber-700 ring-2 ring-amber-600/40'
+                    : 'bg-amber-900/10 border-amber-800/20';
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${highlight} text-sm">
+                        <div class="flex items-center gap-2 font-bold text-amber-950">
+                            <span class="w-7 text-center">${medal}</span>
+                            <span>${row.code_eleve}</span>
+                            ${row.classe ? `<span class="text-[11px] font-semibold text-amber-900/70">(${row.classe})</span>` : ''}
+                            ${row.is_me ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-800 text-amber-50">TOI</span>' : ''}
+                        </div>
+                        <div class="font-extrabold text-amber-800">${row.best_distance} m</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (data.me) {
+                meEl.classList.remove('hidden');
+                meEl.innerHTML = `Ta position : <span class="font-extrabold">#${data.me.rang}</span> sur ${data.me.total_joueurs} (${data.me.best_distance} m)`;
+            } else if (PLAYER_CODE) {
+                meEl.classList.remove('hidden');
+                meEl.textContent = 'Termine une première traversée pour apparaître dans le classement !';
+            } else {
+                meEl.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================
+           1. SAUVEGARDE & ÉCONOMIE (LocalStorage isolé par élève)
+           ========================================================= */
+        const STORAGE_KEY = PLAYER_CODE ? `cap_archipel_save_v2_${PLAYER_CODE}` : 'cap_archipel_save_v2';
+        const DEFAULT_STATE = {
+            gold: 120,
+            wood: 0,
+            energy: 5,
+            bestDistance: 0,
+            upgrades: { hull: 0, sails: 0, magnet: 0, cannon: 0 },
+            cosmetics: [],
+            equippedSail: 'classic',
+            hasFlag: false
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cap_archipel_save_v2');
+                if (!raw) return structuredClone(DEFAULT_STATE);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...structuredClone(DEFAULT_STATE),
+                    ...parsed,
+                    upgrades: { ...DEFAULT_STATE.upgrades, ...(parsed.upgrades || {}) }
+                };
+            } catch {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        }
+
+        // Passerelle de récompenses depuis la plateforme d'automatismes
+        window.addArchipelReward = function (goldBonus = 0, energyBonus = 0) {
+            state.gold += goldBonus;
+            state.energy += energyBonus;
+            saveState();
+            refreshHubUI();
+            if (goldBonus > 0 || energyBonus > 0) {
+                showToast(`+${goldBonus} PO et +${energyBonus} Vent reçus !`);
+            }
+            syncArchipelToSupabase();
+        };
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'ARCHIPEL_REWARD') {
+                window.addArchipelReward(event.data.gold || 0, event.data.energy || 0);
+            }
+        });
+
+        const UPGRADE_DEFS = [
+            { id: 'hull', name: 'Coque renforcée', icon: '🛡️', desc: '+1 point de vie & blindage visuel', costs: [50, 120, 250] },
+            { id: 'sails', name: 'Voiles d’appoint', icon: '⛵', desc: 'Plus maniable & vitesse accrue', costs: [60, 140, 280] },
+            { id: 'magnet', name: 'Grappin magnétique', icon: '🧲', desc: 'Attire les pièces et le bois', costs: [70, 160, 320] },
+            { id: 'cannon', name: 'Canons de proue', icon: '💣', desc: 'Espace / Bouton pour tirer', costs: [90, 200, 380] }
+        ];
+
+        const COSMETIC_DEFS = [
+            { id: 'voile_pourpre', name: 'Voile Pourpre', icon: '🚩', cost: 80, type: 'sail' },
+            { id: 'voile_doree', name: 'Voile Dorée', icon: '✨', cost: 160, type: 'sail' },
+            { id: 'pavillon_pirate', name: 'Pavillon Pirate', icon: '🏴‍☠️', cost: 120, type: 'flag' }
+        ];
+
+        /* =========================================================
+           2. CANVAS & DIMENSIONS
+           ========================================================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let viewW = window.innerWidth;
+        let viewH = window.innerHeight;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            viewW = window.innerWidth;
+            viewH = window.innerHeight;
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            canvas.style.width = viewW + 'px';
+            canvas.style.height = viewH + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /* =========================================================
+           3. ÉTAT DU JEU & ENVIRONNEMENT
+           ========================================================= */
+        let mode = 'hub'; // 'hub' | 'playing' | 'ended'
+        let globalTime = 0;
+        let screenShake = 0;
+        let lastFrameTime = performance.now();
+
+        const player = {
+            x: viewW / 2,
+            targetX: viewW / 2,
+            y: viewH * 0.78,
+            targetY: viewH * 0.78,
+            tilt: 0
+        };
+
+        const keys = { left: false, right: false, up: false, down: false };
+        let pointerActive = false;
+
+        let entities = [];
+        let projectiles = [];
+        let enemyProjectiles = [];
+        let particles = [];
+        let floatingTexts = [];
+        let wake = [];
+
+        let swells = [];
+        let glints = [];
+        let cloudShadows = [];
+        let islands = [];
+
+        let gameData = {
+            hp: 2,
+            maxHp: 2,
+            distance: 0,
+            runGold: 0,
+            runWood: 0,
+            speed: 250,
+            invincibleTimer: 0,
+            cannonCooldown: 0,
+            cannonMaxCooldown: 4.5,
+            cannonRecoil: 0,
+            spawnTimer: 0,
+            collectTimer: 0,
+            enemyShipTimer: 18,
+            elapsed: 0
+        };
+
+        function initEnvironment() {
+            swells = [];
+            for (let i = 0; i < 10; i++) {
+                swells.push({
+                    x: Math.random() * viewW,
+                    y: Math.random() * viewH,
+                    rx: 120 + Math.random() * 180,
+                    ry: 45 + Math.random() * 55,
+                    speed: 0.25 + Math.random() * 0.2,
+                    alpha: 0.03 + Math.random() * 0.03
+                });
+            }
+            glints = [];
+            for (let i = 0; i < 14; i++) {
+                glints.push({
+                    x: Math.random() * viewW,
+                    y: Math.random() * viewH,
+                    len: 18 + Math.random() * 28,
+                    phase: Math.random() * Math.PI * 2,
+                    rate: 0.6 + Math.random() * 0.8
+                });
+            }
+            cloudShadows = [];
+            for (let i = 0; i < 4; i++) {
+                cloudShadows.push({
+                    x: Math.random() * viewW,
+                    y: Math.random() * viewH,
+                    rx: 150 + Math.random() * 120,
+                    ry: 90 + Math.random() * 60,
+                    speed: 14 + Math.random() * 10
+                });
+            }
+            islands = [];
+            for (let i = 0; i < 4; i++) {
+                const onLeft = i % 2 === 0;
+                islands.push(createIsland((i / 4) * (viewH + 300) - 150, onLeft));
+            }
+        }
+
+        function createIsland(yPos, onLeft) {
+            const radius = 52 + Math.random() * 34;
+            const margin = Math.max(24, viewW * 0.06);
+            const x = onLeft
+                ? margin + Math.random() * Math.max(40, viewW * 0.08)
+                : viewW - margin - Math.random() * Math.max(40, viewW * 0.08);
+
+            const shapePoints = [];
+            const segs = 12;
+            for (let i = 0; i < segs; i++) {
+                const a = (i / segs) * Math.PI * 2;
+                const r = radius * (0.82 + Math.random() * 0.28);
+                shapePoints.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+            }
+
+            const palms = [];
+            const palmCount = 2 + Math.floor(Math.random() * 3);
+            for (let i = 0; i < palmCount; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const d = radius * (0.18 + Math.random() * 0.3);
+                palms.push({
+                    x: Math.cos(a) * d,
+                    y: Math.sin(a) * d,
+                    size: 10 + Math.random() * 6,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            const hasLighthouse = Math.random() < 0.35;
+            const hasHut = !hasLighthouse && Math.random() < 0.45;
+            const hasCannon = !hasLighthouse && Math.random() < 0.55;
+
+            return {
+                x,
+                y: yPos,
+                radius,
+                shapePoints,
+                palms,
+                hasLighthouse,
+                hasHut,
+                hasCannon,
+                cannonCooldown: 1.5 + Math.random() * 1.5,
+                cannonAngle: onLeft ? 0 : Math.PI,
+                beamAngle: Math.random() * Math.PI * 2,
+                foamPhase: Math.random() * Math.PI * 2
+            };
+        }
+
+        /* =========================================================
+           4. UI & BOUTIQUE
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        function refreshHubUI() {
+            document.getElementById('hubGold').textContent = state.gold;
+            document.getElementById('hubWood').textContent = state.wood;
+            document.getElementById('hubEnergy').textContent = state.energy;
+            document.getElementById('hubBest').textContent = `${state.bestDistance} m`;
+            document.getElementById('shopGold').textContent = state.gold;
+
+            if (PLAYER_CODE) {
+                document.getElementById('playerCodeLabel').textContent = PLAYER_CODE;
+                document.getElementById('playerBadge').classList.remove('hidden');
+            }
+        }
+
+        function updateHud() {
+            const heartsEl = document.getElementById('hudHearts');
+            heartsEl.innerHTML = '';
+            for (let i = 0; i < gameData.maxHp; i++) {
+                const span = document.createElement('span');
+                span.className = 'text-base sm:text-lg';
+                span.textContent = i < gameData.hp ? '❤️' : '🖤';
+                heartsEl.appendChild(span);
+            }
+            document.getElementById('hudDist').textContent = Math.floor(gameData.distance);
+            document.getElementById('hudGold').textContent = gameData.runGold;
+            document.getElementById('hudWood').textContent = gameData.runWood;
+
+            const cannonHud = document.getElementById('cannonHud');
+            if (mode === 'playing' && state.upgrades.cannon > 0) {
+                cannonHud.classList.remove('hidden');
+                const statusEl = document.getElementById('cannonStatus');
+                const btn = document.getElementById('btnFireCannon');
+                if (gameData.cannonCooldown <= 0) {
+                    statusEl.textContent = 'PRÊT';
+                    btn.disabled = false;
+                } else {
+                    statusEl.textContent = `${gameData.cannonCooldown.toFixed(1)}s`;
+                    btn.disabled = true;
+                }
+            } else {
+                cannonHud.classList.add('hidden');
+            }
+        }
+
+        function renderShop() {
+            document.getElementById('shopGold').textContent = state.gold;
+            const upgContainer = document.getElementById('shopUpgrades');
+            upgContainer.innerHTML = '';
+
+            UPGRADE_DEFS.forEach(def => {
+                const lvl = state.upgrades[def.id] || 0;
+                const maxLvl = def.costs.length;
+                const nextCost = lvl < maxLvl ? def.costs[lvl] : null;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 bg-amber-900/10 border border-amber-800/20 rounded-2xl p-3';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="text-2xl shrink-0">${def.icon}</div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-amber-950 text-sm">${def.name} <span class="text-xs font-extrabold text-amber-700">Niv. ${lvl}/${maxLvl}</span></div>
+                            <div class="text-xs text-amber-900/80">${def.desc}</div>
+                        </div>
+                    </div>
+                    <button ${nextCost === null || state.gold < nextCost ? 'disabled' : ''} data-buy-upg="${def.id}"
+                        class="btn-gold shrink-0 rounded-xl px-3 py-1.5 font-title font-bold text-xs cursor-pointer">
+                        ${nextCost === null ? 'MAX' : `🪙 ${nextCost}`}
+                    </button>
+                `;
+                upgContainer.appendChild(row);
+            });
+
+            upgContainer.querySelectorAll('[data-buy-upg]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.buyUpg;
+                    const def = UPGRADE_DEFS.find(u => u.id === id);
+                    const lvl = state.upgrades[id] || 0;
+                    const cost = def.costs[lvl];
+                    if (cost !== undefined && state.gold >= cost) {
+                        state.gold -= cost;
+                        state.upgrades[id] = lvl + 1;
+                        saveState();
+                        syncArchipelToSupabase();
+                        refreshHubUI();
+                        renderShop();
+                        showToast(`${def.icon} ${def.name} niveau ${lvl + 1} !`);
+                    }
+                });
+            });
+
+            const cosContainer = document.getElementById('shopCosmetics');
+            cosContainer.innerHTML = '';
+            COSMETIC_DEFS.forEach(def => {
+                const owned = state.cosmetics.includes(def.id);
+                const equipped = def.type === 'sail' ? state.equippedSail === def.id : state.hasFlag;
+                const card = document.createElement('div');
+                card.className = 'bg-amber-900/10 border border-amber-800/20 rounded-2xl p-3 text-center flex flex-col items-center gap-2';
+                card.innerHTML = `
+                    <div class="text-2xl">${def.icon}</div>
+                    <div class="font-bold text-xs text-amber-950">${def.name}</div>
+                    <button data-cos="${def.id}" ${!owned && state.gold < def.cost ? 'disabled' : ''}
+                        class="${owned ? 'btn-teal' : 'btn-gold'} w-full rounded-xl py-1.5 font-title font-bold text-xs cursor-pointer">
+                        ${owned ? (equipped ? 'Équipé ✓' : 'Équiper') : `🪙 ${def.cost}`}
+                    </button>
+                `;
+                cosContainer.appendChild(card);
+            });
+
+            cosContainer.querySelectorAll('[data-cos]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.cos;
+                    const def = COSMETIC_DEFS.find(c => c.id === id);
+                    if (!state.cosmetics.includes(id)) {
+                        if (state.gold < def.cost) return;
+                        state.gold -= def.cost;
+                        state.cosmetics.push(id);
+                    }
+                    if (def.type === 'sail') state.equippedSail = id;
+                    if (def.type === 'flag') state.hasFlag = true;
+                    saveState();
+                    syncArchipelToSupabase();
+                    refreshHubUI();
+                    renderShop();
+                    showToast(`${def.icon} ${def.name} équipé !`);
+                });
+            });
+        }
+
+        /* =========================================================
+           5. BOUCLE DE JEU & ACTIONS
+           ========================================================= */
+        function startRun() {
+            if (!accessGranted) { verifyPortalAccess(); return; }
+            if (state.energy <= 0) {
+                showToast("Plus de Vent favorable ! Fais une série d'automatismes.");
+                return;
+            }
+            state.energy -= 1;
+            saveState();
+
+            const hullLvl = state.upgrades.hull || 0;
+            const cannonLvl = state.upgrades.cannon || 0;
+
+            gameData = {
+                hp: 2 + hullLvl,
+                maxHp: 2 + hullLvl,
+                distance: 0,
+                runGold: 0,
+                runWood: 0,
+                speed: 250 + (state.upgrades.sails || 0) * 18,
+                invincibleTimer: 0,
+                cannonCooldown: 0,
+                cannonMaxCooldown: Math.max(1.8, 4.5 - (cannonLvl - 1) * 0.9),
+                cannonRecoil: 0,
+                spawnTimer: 0.7,
+                collectTimer: 0.85,
+                enemyShipTimer: 18,
+                elapsed: 0
+            };
+
+            player.x = viewW / 2;
+            player.targetX = viewW / 2;
+            player.y = viewH * 0.78;
+            player.targetY = viewH * 0.78;
+            player.tilt = 0;
+
+            entities = [];
+            projectiles = [];
+            enemyProjectiles = [];
+            particles = [];
+            floatingTexts = [];
+            wake = [];
+            screenShake = 0;
+
+            mode = 'playing';
+            document.getElementById('hubScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('shopScreen').classList.add('hidden');
+            document.getElementById('leaderboardScreen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            updateHud();
+        }
+
+        function endRun() {
+            mode = 'ended';
+            const distInt = Math.floor(gameData.distance);
+            const isNewBest = distInt > state.bestDistance;
+            if (isNewBest) state.bestDistance = distInt;
+            state.gold += gameData.runGold;
+            state.wood += gameData.runWood;
+            saveState();
+            syncArchipelToSupabase().then(() => refreshRankBadge());
+
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('cannonHud').classList.add('hidden');
+            document.getElementById('endDist').textContent = `${distInt} m`;
+            document.getElementById('endGold').textContent = gameData.runGold;
+            document.getElementById('endWood').textContent = gameData.runWood;
+            document.getElementById('endNewBest').classList.toggle('hidden', !isNewBest);
+            document.getElementById('endScreen').classList.remove('hidden');
+            refreshHubUI();
+        }
+
+        function fireCannon() {
+            if (mode !== 'playing') return;
+            if ((state.upgrades.cannon || 0) <= 0) return;
+            if (gameData.cannonCooldown > 0) return;
+
+            gameData.cannonCooldown = gameData.cannonMaxCooldown;
+            gameData.cannonRecoil = 1;
+            projectiles.push({
+                x: player.x,
+                y: player.y - 34,
+                vy: -560,
+                radius: 7
+            });
+            spawnParticles(player.x, player.y - 36, '#f8fafc', 8, 90);
+            screenShake = Math.max(screenShake, 4);
+        }
+
+        function spawnParticles(x, y, color, count, speed) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = (0.35 + Math.random() * 0.65) * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s,
+                    life: 0.45 + Math.random() * 0.35,
+                    maxLife: 0.8,
+                    size: 2.5 + Math.random() * 3.5,
+                    color
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color, size = 15) {
+            floatingTexts.push({ x, y, text, color, size, life: 0.9, maxLife: 0.9 });
+        }
+
+        function spawnObstacle() {
+            const laneMargin = Math.min(viewW * 0.16, 120);
+            const x = laneMargin + Math.random() * Math.max(100, viewW - laneMargin * 2);
+            const r = Math.random();
+            const type = r < 0.45 ? 'reef' : (r < 0.75 ? 'mine' : 'whirlpool');
+            entities.push({
+                kind: 'obstacle',
+                type,
+                x,
+                y: -50,
+                radius: type === 'reef' ? 24 : (type === 'mine' ? 18 : 26),
+                wobble: Math.random() * Math.PI * 2
+            });
+        }
+
+        function spawnCollectible() {
+            const laneMargin = Math.min(viewW * 0.18, 130);
+            const x = laneMargin + Math.random() * Math.max(100, viewW - laneMargin * 2);
+            const isWood = Math.random() < 0.25;
+            entities.push({
+                kind: 'collectible',
+                type: isWood ? 'wood' : 'coin',
+                x,
+                y: -45,
+                radius: isWood ? 19 : 16,
+                wobble: Math.random() * Math.PI * 2
+            });
+        }
+
+        function spawnEnemyShip() {
+            const laneMargin = Math.min(viewW * 0.2, 140);
+            const x = laneMargin + Math.random() * Math.max(100, viewW - laneMargin * 2);
+            entities.push({
+                kind: 'enemyShip',
+                x,
+                y: -90,
+                radius: 24,
+                wobble: Math.random() * Math.PI * 2,
+                speedOffset: 95 + Math.random() * 75,
+                swayAmp: 18 + Math.random() * 28,
+                baseX: x
+            });
+        }
+
+        function update(dt) {
+            globalTime += dt;
+            const ambientSpeed = mode === 'playing' ? gameData.speed : 75;
+
+            swells.forEach(s => {
+                s.y += ambientSpeed * s.speed * dt;
+                if (s.y - s.ry > viewH + 80) {
+                    s.y = -s.ry - 60;
+                    s.x = Math.random() * viewW;
+                }
+            });
+
+            glints.forEach(g => {
+                g.y += ambientSpeed * 0.45 * dt;
+                if (g.y > viewH + 40) {
+                    g.y = -40;
+                    g.x = Math.random() * viewW;
+                }
+            });
+
+            cloudShadows.forEach(c => {
+                c.y += (ambientSpeed * 0.16 + c.speed) * dt;
+                if (c.y - c.ry > viewH + 100) {
+                    c.y = -c.ry - 100;
+                    c.x = Math.random() * viewW;
+                }
+            });
+
+            for (let i = islands.length - 1; i >= 0; i--) {
+                const isl = islands[i];
+                isl.y += ambientSpeed * 0.62 * dt;
+                isl.beamAngle += dt * 1.1;
+
+                if (mode === 'playing' && gameData.elapsed >= 3 && isl.hasCannon) {
+                    const dx = player.x - isl.x;
+                    const dy = player.y - isl.y;
+                    isl.cannonAngle = Math.atan2(dy, dx);
+
+                    if (isl.y > 20 && isl.y < viewH * 0.8) {
+                        isl.cannonCooldown -= dt;
+                        if (isl.cannonCooldown <= 0) {
+                            isl.cannonCooldown = Math.max(2.0, 3.2 - gameData.elapsed * 0.015) + Math.random() * 0.8;
+                            const spd = 190 + Math.min(90, gameData.elapsed * 1.1);
+                            const dist = Math.hypot(dx, dy) || 1;
+                            enemyProjectiles.push({
+                                x: isl.x + (dx / dist) * 20,
+                                y: isl.y + (dy / dist) * 20,
+                                vx: (dx / dist) * spd,
+                                vy: (dy / dist) * spd,
+                                radius: 7
+                            });
+                            spawnParticles(
+                                isl.x + (dx / dist) * 22,
+                                isl.y + (dy / dist) * 22,
+                                '#f8fafc', 7, 70
+                            );
+                        }
+                    }
+                }
+
+                if (isl.y - isl.radius > viewH + 140) {
+                    const wasLeft = isl.x < viewW / 2;
+                    islands[i] = createIsland(-160, wasLeft);
+                }
+
+                if (mode === 'playing') {
+                    const dx = player.x - isl.x;
+                    const dy = player.y - isl.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = isl.radius * 0.88 + 18;
+                    if (dist < minDist) {
+                        const nx = dist > 0.01 ? dx / dist : (isl.x < viewW / 2 ? 1 : -1);
+                        const ny = dist > 0.01 ? dy / dist : 0;
+                        player.x = isl.x + nx * (minDist + 4);
+                        player.targetX = player.x;
+
+                        if (gameData.invincibleTimer <= 0) {
+                            gameData.hp -= 1;
+                            gameData.invincibleTimer = 1.45;
+                            screenShake = 14;
+                            spawnParticles(isl.x + nx * isl.radius * 0.85, isl.y + ny * isl.radius * 0.85, '#e2e8f0', 14, 150);
+                            spawnParticles(player.x, player.y, '#f87171', 12, 130);
+                            addFloatingText(
+                                player.x, player.y - 26,
+                                gameData.hp > 0 ? (state.upgrades.hull > 0 ? 'BOUCLIER !' : 'ÉCHOUÉ !') : 'NAUFRAGE !',
+                                '#f87171', 18
+                            );
+                            if (gameData.hp <= 0) {
+                                updateHud();
+                                endRun();
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 48 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (mode !== 'playing') return;
+
+            gameData.elapsed += dt;
+            gameData.distance += (gameData.speed * 0.08) * dt;
+            if (gameData.invincibleTimer > 0) gameData.invincibleTimer = Math.max(0, gameData.invincibleTimer - dt);
+            if (gameData.cannonCooldown > 0) gameData.cannonCooldown = Math.max(0, gameData.cannonCooldown - dt);
+            if (gameData.cannonRecoil > 0) gameData.cannonRecoil = Math.max(0, gameData.cannonRecoil - dt * 6);
+
+            const moveSpeed = 340 + (state.upgrades.sails || 0) * 45;
+            if (keys.left) player.targetX -= moveSpeed * dt;
+            if (keys.right) player.targetX += moveSpeed * dt;
+            if (keys.up) player.targetY -= moveSpeed * 0.85 * dt;
+            if (keys.down) player.targetY += moveSpeed * 0.85 * dt;
+
+            const edgePad = 36;
+            const minY = viewH * 0.45;
+            const maxY = viewH * 0.9;
+            player.targetX = Math.max(edgePad, Math.min(viewW - edgePad, player.targetX));
+            player.targetY = Math.max(minY, Math.min(maxY, player.targetY));
+
+            const prevX = player.x;
+            player.x += (player.targetX - player.x) * Math.min(1, dt * 11);
+            player.y += (player.targetY - player.y) * Math.min(1, dt * 11);
+            player.tilt = Math.max(-0.28, Math.min(0.28, (player.x - prevX) * 0.035));
+
+            wake.push({ x: player.x, y: player.y + 26, life: 0.65, width: 10 });
+            for (let i = wake.length - 1; i >= 0; i--) {
+                wake[i].y += gameData.speed * 0.85 * dt;
+                wake[i].life -= dt;
+                wake[i].width += dt * 28;
+                if (wake[i].life <= 0) wake.splice(i, 1);
+            }
+
+            gameData.spawnTimer -= dt;
+            if (gameData.spawnTimer <= 0) {
+                spawnObstacle();
+                const minInt = Math.max(0.55, 1.35 - gameData.elapsed * 0.012);
+                gameData.spawnTimer = minInt + Math.random() * 0.4;
+            }
+            gameData.collectTimer -= dt;
+            if (gameData.collectTimer <= 0) {
+                spawnCollectible();
+                gameData.collectTimer = 0.85 + Math.random() * 0.6;
+            }
+            if (gameData.elapsed >= 18) {
+                gameData.enemyShipTimer -= dt;
+                if (gameData.enemyShipTimer <= 0) {
+                    spawnEnemyShip();
+                    const minShipInterval = Math.max(2.6, 5.8 - (gameData.elapsed - 18) * 0.04);
+                    gameData.enemyShipTimer = minShipInterval + Math.random() * 1.5;
+                }
+            }
+
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                const p = projectiles[i];
+                p.y += p.vy * dt;
+                if (p.y < -30) {
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+                for (let j = entities.length - 1; j >= 0; j--) {
+                    const ent = entities[j];
+                    if (ent.kind !== 'obstacle' && ent.kind !== 'enemyShip') continue;
+                    const dist = Math.hypot(p.x - ent.x, p.y - ent.y);
+                    if (dist < p.radius + ent.radius + 5) {
+                        const isShip = ent.kind === 'enemyShip';
+                        const bonus = isShip ? 10 : 2;
+                        spawnParticles(ent.x, ent.y, '#fbbf24', isShip ? 22 : 14, 185);
+                        spawnParticles(ent.x, ent.y, isShip ? '#991b1b' : '#e2e8f0', 12, 145);
+                        addFloatingText(ent.x, ent.y - 12, isShip ? 'COULÉ ! +10 PO' : 'BOOM ! +2 PO', '#fde047', isShip ? 18 : 16);
+                        entities.splice(j, 1);
+                        projectiles.splice(i, 1);
+                        gameData.runGold += bonus;
+                        screenShake = Math.max(screenShake, isShip ? 10 : 7);
+                        break;
+                    }
+                }
+            }
+
+            for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+                const ep = enemyProjectiles[i];
+                ep.x += ep.vx * dt;
+                ep.y += ep.vy * dt;
+                if (ep.x < -40 || ep.x > viewW + 40 || ep.y < -40 || ep.y > viewH + 40) {
+                    enemyProjectiles.splice(i, 1);
+                    continue;
+                }
+                const hitDist = Math.hypot(player.x - ep.x, player.y - ep.y);
+                if (hitDist < ep.radius + 26 && gameData.invincibleTimer <= 0) {
+                    gameData.hp -= 1;
+                    gameData.invincibleTimer = 1.45;
+                    screenShake = 13;
+                    spawnParticles(ep.x, ep.y, '#ef4444', 16, 160);
+                    spawnParticles(ep.x, ep.y, '#f8fafc', 10, 120);
+                    addFloatingText(
+                        player.x, player.y - 26,
+                        gameData.hp > 0 ? (state.upgrades.hull > 0 ? 'BOUCLIER !' : 'TOUCHÉ !') : 'NAUFRAGE !',
+                        '#f87171', 18
+                    );
+                    enemyProjectiles.splice(i, 1);
+                    if (gameData.hp <= 0) {
+                        updateHud();
+                        endRun();
+                        return;
+                    }
+                }
+            }
+
+            const magnetLvl = state.upgrades.magnet || 0;
+            const magnetRadius = magnetLvl > 0 ? 75 + magnetLvl * 45 : 0;
+
+            for (let i = entities.length - 1; i >= 0; i--) {
+                const ent = entities[i];
+                ent.wobble += dt * 3.2;
+
+                if (ent.kind === 'enemyShip') {
+                    ent.y += (gameData.speed + ent.speedOffset) * dt;
+                    ent.x = ent.baseX + Math.sin(ent.wobble * 0.65) * ent.swayAmp;
+                } else {
+                    ent.y += gameData.speed * dt;
+                }
+
+                if (ent.kind === 'collectible' && magnetRadius > 0) {
+                    const dx = player.x - ent.x;
+                    const dy = player.y - ent.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d < magnetRadius && d > 1) {
+                        ent.x += (dx / d) * 320 * dt;
+                        ent.y += (dy / d) * 320 * dt;
+                    }
+                }
+
+                if (ent.y > viewH + 100) {
+                    entities.splice(i, 1);
+                    continue;
+                }
+
+                const dist = Math.hypot(player.x - ent.x, player.y - ent.y);
+                if (dist < ent.radius + 22) {
+                    if (ent.kind === 'collectible') {
+                        if (ent.type === 'coin') {
+                            gameData.runGold += 5;
+                            spawnParticles(ent.x, ent.y, '#fde047', 10, 120);
+                            addFloatingText(ent.x, ent.y - 10, '+5 PO', '#fde047');
+                        } else {
+                            gameData.runWood += 1;
+                            spawnParticles(ent.x, ent.y, '#d97706', 10, 110);
+                            addFloatingText(ent.x, ent.y - 10, '+1 Bois', '#fed7aa');
+                        }
+                        entities.splice(i, 1);
+                        continue;
+                    } else if ((ent.kind === 'obstacle' || ent.kind === 'enemyShip') && gameData.invincibleTimer <= 0) {
+                        gameData.hp -= 1;
+                        gameData.invincibleTimer = 1.45;
+                        screenShake = 14;
+                        spawnParticles(ent.x, ent.y, '#ef4444', 18, 170);
+                        addFloatingText(
+                            player.x, player.y - 26,
+                            gameData.hp > 0 ? (state.upgrades.hull > 0 ? 'BOUCLIER !' : 'TOUCHÉ !') : 'NAUFRAGE !',
+                            '#f87171', 18
+                        );
+                        entities.splice(i, 1);
+                        if (gameData.hp <= 0) {
+                            updateHud();
+                            endRun();
+                            return;
+                        }
+                    }
+                }
+            }
+
+            updateHud();
+        }
+
+        /* =========================================================
+           6. RENDU GRAPHIQUE
+           ========================================================= */
+        function drawOcean() {
+            const bg = ctx.createLinearGradient(0, 0, 0, viewH);
+            bg.addColorStop(0, '#0f5c7a');
+            bg.addColorStop(0.55, '#0b4a69');
+            bg.addColorStop(1, '#083652');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            const sun = ctx.createRadialGradient(viewW * 0.5, viewH * 0.15, 20, viewW * 0.5, viewH * 0.15, Math.max(viewW, viewH) * 0.7);
+            sun.addColorStop(0, 'rgba(186, 230, 253, 0.14)');
+            sun.addColorStop(1, 'rgba(186, 230, 253, 0)');
+            ctx.fillStyle = sun;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            swells.forEach(s => {
+                ctx.fillStyle = `rgba(125, 211, 252, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.ellipse(s.x, s.y, s.rx, s.ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            glints.forEach(g => {
+                const a = Math.max(0, Math.sin(globalTime * g.rate + g.phase)) * 0.18;
+                if (a <= 0.01) return;
+                ctx.strokeStyle = `rgba(224, 242, 254, ${a})`;
+                ctx.lineWidth = 1.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(g.x - g.len / 2, g.y);
+                ctx.quadraticCurveTo(g.x, g.y - 3, g.x + g.len / 2, g.y);
+                ctx.stroke();
+            });
+
+            cloudShadows.forEach(c => {
+                const grad = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.rx);
+                grad.addColorStop(0, 'rgba(2, 16, 32, 0.16)');
+                grad.addColorStop(1, 'rgba(2, 16, 32, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawIslands() {
+            islands.forEach(isl => {
+                ctx.save();
+                ctx.translate(isl.x, isl.y);
+
+                const foamScale = 1.13 + Math.sin(globalTime * 2 + isl.foamPhase) * 0.04;
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.28)';
+                ctx.beginPath();
+                isl.shapePoints.forEach((pt, idx) => {
+                    const px = pt.x * foamScale, py = pt.y * foamScale;
+                    idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#e6c585';
+                ctx.strokeStyle = '#c29951';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                isl.shapePoints.forEach((pt, idx) => {
+                    idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#2d8a4e';
+                ctx.beginPath();
+                isl.shapePoints.forEach((pt, idx) => {
+                    const px = pt.x * 0.72, py = pt.y * 0.72;
+                    idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                });
+                ctx.closePath();
+                ctx.fill();
+
+                if (isl.hasHut) {
+                    ctx.fillStyle = '#92400e';
+                    ctx.fillRect(-10, -8, 20, 16);
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(-12, -11, 24, 6);
+                }
+
+                if (isl.hasLighthouse) {
+                    ctx.save();
+                    ctx.rotate(isl.beamAngle);
+                    const beam = ctx.createLinearGradient(0, 0, 120, 0);
+                    beam.addColorStop(0, 'rgba(254, 240, 138, 0.38)');
+                    beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    ctx.fillStyle = beam;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(120, -24);
+                    ctx.lineTo(120, 24);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+                }
+
+                isl.palms.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(Math.sin(globalTime * 1.8 + p.phase) * 0.08);
+                    for (let f = 0; f < 5; f++) {
+                        ctx.save();
+                        ctx.rotate((f / 5) * Math.PI * 2);
+                        ctx.fillStyle = f % 2 === 0 ? '#15803d' : '#16a34a';
+                        ctx.beginPath();
+                        ctx.ellipse(p.size * 0.55, 0, p.size * 0.6, p.size * 0.22, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.fillStyle = '#78350f';
+                    ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                });
+
+                if (isl.hasCannon) {
+                    ctx.save();
+                    ctx.fillStyle = '#475569';
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                    ctx.rotate(isl.cannonAngle);
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(0, -4, 18, 8);
+                    ctx.fillStyle = '#d97706';
+                    ctx.fillRect(14, -4.5, 3, 9);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawShip(x, y, tilt) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(tilt);
+
+            if (gameData.invincibleTimer > 0 && Math.floor(gameData.invincibleTimer * 12) % 2 === 0) {
+                ctx.globalAlpha = 0.5;
+            }
+
+            if ((state.upgrades.magnet || 0) > 0 && mode === 'playing') {
+                const pulse = 36 + Math.sin(globalTime * 5) * 4;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 0, pulse, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(2, 12, 24, 0.35)';
+            ctx.beginPath(); ctx.ellipse(5, 8, 20, 34, 0, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = (state.upgrades.hull || 0) > 0 ? '#cbd5e1' : '#451a03';
+            ctx.lineWidth = (state.upgrades.hull || 0) > 0 ? 3.5 : 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -36);
+            ctx.quadraticCurveTo(21, -10, 16, 28);
+            ctx.quadraticCurveTo(0, 36, -16, 28);
+            ctx.quadraticCurveTo(-21, -10, 0, -36);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.moveTo(0, -27);
+            ctx.quadraticCurveTo(13, -6, 10, 22);
+            ctx.quadraticCurveTo(0, 27, -10, 22);
+            ctx.quadraticCurveTo(-13, -6, 0, -27);
+            ctx.closePath();
+            ctx.fill();
+
+            if ((state.upgrades.cannon || 0) > 0) {
+                const rec = gameData.cannonRecoil * 5;
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-4, -39 + rec, 8, 12);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(-4.5, -39 + rec, 9, 3);
+            }
+
+            let sailColor = '#fef3c7';
+            let sailBorder = '#d97706';
+            if (state.equippedSail === 'voile_pourpre') { sailColor = '#dc2626'; sailBorder = '#fca5a5'; }
+            if (state.equippedSail === 'voile_doree') { sailColor = '#facc15'; sailBorder = '#fef08a'; }
+
+            ctx.fillStyle = sailColor;
+            ctx.strokeStyle = sailBorder;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-22, 4);
+            ctx.quadraticCurveTo(0, -18, 22, 4);
+            ctx.quadraticCurveTo(0, -5, -22, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            if ((state.upgrades.sails || 0) > 0) {
+                ctx.fillStyle = sailColor;
+                ctx.beginPath();
+                ctx.moveTo(-14, -14);
+                ctx.quadraticCurveTo(0, -28, 14, -14);
+                ctx.quadraticCurveTo(0, -19, -14, -14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#451a03';
+            ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+
+            if (state.hasFlag) {
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.moveTo(0, -2);
+                ctx.lineTo(14 + Math.sin(globalTime * 10) * 2, 2);
+                ctx.lineTo(0, 6);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function drawEntities() {
+            entities.forEach(ent => {
+                ctx.save();
+                ctx.translate(ent.x, ent.y);
+
+                if (ent.kind === 'obstacle') {
+                    if (ent.type === 'reef') {
+                        ctx.fillStyle = '#475569';
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        for (let i = 0; i < 8; i++) {
+                            const a = (i / 8) * Math.PI * 2;
+                            const r = ent.radius * (i % 2 === 0 ? 1.05 : 0.72);
+                            i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                        }
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.beginPath(); ctx.arc(-4, -5, 6, 0, Math.PI * 2); ctx.fill();
+                    } else if (ent.type === 'mine') {
+                        ctx.fillStyle = '#334155';
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 2;
+                        for (let i = 0; i < 8; i++) {
+                            ctx.save();
+                            ctx.rotate((i / 8) * Math.PI * 2 + ent.wobble * 0.15);
+                            ctx.fillRect(-2.5, -ent.radius - 5, 5, 8);
+                            ctx.restore();
+                        }
+                        ctx.beginPath(); ctx.arc(0, 0, ent.radius * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        const blink = Math.sin(globalTime * 7 + ent.wobble) > 0;
+                        ctx.fillStyle = blink ? '#ef4444' : '#7f1d1d';
+                        ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        ctx.save();
+                        ctx.rotate(ent.wobble * 1.4);
+                        for (let ring = 3; ring >= 1; ring--) {
+                            ctx.strokeStyle = ring === 1 ? 'rgba(15, 23, 42, 0.75)' : 'rgba(224, 242, 254, 0.55)';
+                            ctx.lineWidth = ring === 1 ? 5 : 3;
+                            ctx.beginPath();
+                            ctx.arc(0, 0, ent.radius * (ring / 3), 0, Math.PI * 1.6);
+                            ctx.stroke();
+                        }
+                        ctx.fillStyle = '#7e22ce';
+                        ctx.beginPath(); ctx.arc(Math.cos(ent.wobble) * 5, Math.sin(ent.wobble) * 5, 7, 0, Math.PI * 2); ctx.fill();
+                        ctx.restore();
+                    }
+                } else if (ent.kind === 'enemyShip') {
+                    const tilt = Math.cos(ent.wobble * 0.65) * 0.14;
+                    ctx.rotate(tilt);
+
+                    ctx.fillStyle = 'rgba(2, 12, 24, 0.35)';
+                    ctx.beginPath(); ctx.ellipse(5, 8, 19, 32, 0, 0, Math.PI * 2); ctx.fill();
+
+                    ctx.fillStyle = '#334155';
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 34);
+                    ctx.quadraticCurveTo(20, 10, 16, -26);
+                    ctx.quadraticCurveTo(0, -34, -16, -26);
+                    ctx.quadraticCurveTo(-20, 10, 0, 34);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 25);
+                    ctx.quadraticCurveTo(13, 6, 10, -20);
+                    ctx.quadraticCurveTo(0, -26, -10, -20);
+                    ctx.quadraticCurveTo(-13, 6, 0, 25);
+                    ctx.closePath(); ctx.fill();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(-21, -2);
+                    ctx.quadraticCurveTo(0, 18, 21, -2);
+                    ctx.quadraticCurveTo(0, 6, -21, -2);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    const bob = Math.sin(ent.wobble) * 3.5;
+                    ctx.translate(0, bob);
+                    if (ent.type === 'coin') {
+                        ctx.fillStyle = '#facc15';
+                        ctx.strokeStyle = '#b45309';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath(); ctx.arc(-3, -3, 4, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#b45309';
+                        ctx.strokeStyle = '#451a03';
+                        ctx.lineWidth = 2;
+                        ctx.fillRect(-13, -8, 26, 16);
+                        ctx.strokeRect(-13, -8, 26, 16);
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.fillRect(-13, -2, 26, 4);
+                    }
+                }
+                ctx.restore();
+            });
+        }
+
+        function render() {
+            ctx.save();
+            if (screenShake > 0) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            drawOcean();
+            drawIslands();
+
+            if (mode === 'playing') {
+                wake.forEach(w => {
+                    ctx.strokeStyle = `rgba(224, 242, 254, ${w.life * 0.45})`;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.moveTo(w.x - w.width, w.y);
+                    ctx.quadraticCurveTo(w.x, w.y - 6, w.x + w.width, w.y);
+                    ctx.stroke();
+                });
+
+                drawEntities();
+
+                projectiles.forEach(p => {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath(); ctx.arc(p.x - 2, p.y - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+                });
+
+                enemyProjectiles.forEach(ep => {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+                    ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.radius + 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                });
+
+                drawShip(player.x, player.y, player.tilt);
+            } else {
+                drawShip(viewW / 2, viewH * 0.86, Math.sin(globalTime * 1.4) * 0.05);
+            }
+
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            floatingTexts.forEach(ft => {
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = `800 ${ft.size}px 'Fredoka', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.lineWidth = 4;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+        }
+
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        /* =========================================================
+           7. CONTRÔLES & ÉVÉNEMENTS
+           ========================================================= */
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'Q' || e.key === 'a' || e.key === 'A') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+            if (e.key === 'ArrowUp' || e.key === 'z' || e.key === 'Z' || e.key === 'w' || e.key === 'W') keys.up = true;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+            if (e.key === ' ') {
+                if (mode === 'playing') {
+                    e.preventDefault();
+                    fireCannon();
+                }
+            }
+        });
+        window.addEventListener('keyup', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'Q' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+            if (e.key === 'ArrowUp' || e.key === 'z' || e.key === 'Z' || e.key === 'w' || e.key === 'W') keys.up = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+        });
+
+        canvas.addEventListener('pointerdown', e => {
+            if (mode !== 'playing') return;
+            pointerActive = true;
+            player.targetX = e.clientX;
+            player.targetY = e.clientY;
+        });
+        window.addEventListener('pointermove', e => {
+            if (mode === 'playing' && pointerActive) {
+                player.targetX = e.clientX;
+                player.targetY = e.clientY;
+            }
+        });
+        window.addEventListener('pointerup', () => { pointerActive = false; });
+
+        document.getElementById('btnFireCannon').addEventListener('click', fireCannon);
+        document.getElementById('btnPlay').addEventListener('click', startRun);
+        document.getElementById('btnReplay').addEventListener('click', startRun);
+        document.getElementById('btnBackHub').addEventListener('click', () => {
+            mode = 'hub';
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('hubScreen').classList.remove('hidden');
+            refreshHubUI();
+            refreshRankBadge();
+        });
+        document.getElementById('btnOpenShop').addEventListener('click', () => {
+            renderShop();
+            document.getElementById('shopScreen').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseShop').addEventListener('click', () => {
+            document.getElementById('shopScreen').classList.add('hidden');
+        });
+        document.getElementById('btnOpenLeaderboard').addEventListener('click', () => {
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+            loadLeaderboard();
+        });
+        document.getElementById('btnEndLeaderboard').addEventListener('click', () => {
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+            loadLeaderboard();
+        });
+        document.getElementById('btnCloseLeaderboard').addEventListener('click', () => {
+            document.getElementById('leaderboardScreen').classList.add('hidden');
+        });
+        document.getElementById('btnReturnArchipel').addEventListener('click', () => {
+            if (window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MINIGAME', state }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        });
+
+        document.getElementById('btnDeniedReturn').addEventListener('click', () => {
+            if (window.parent !== window) {
+                window.parent.postMessage({ type: 'CLOSE_MINIGAME' }, '*');
+            } else {
+                window.location.href = '../index.html';
+            }
+        });
+
+        initEnvironment();
+        verifyPortalAccess();
+        window.onload = () => {
+            lastFrameTime = performance.now();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
