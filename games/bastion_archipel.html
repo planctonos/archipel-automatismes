@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bastion de l'Archipel — Tower Defense Maritime</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            background: #083652;
+            touch-action: none;
+        }
+        h1, h2, h3, .font-title { font-family: 'Fredoka', sans-serif; }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .wood-panel {
+            background: linear-gradient(180deg, rgba(15, 34, 54, 0.92) 0%, rgba(9, 24, 39, 0.96) 100%);
+            border: 2px solid rgba(217, 164, 65, 0.65);
+            box-shadow: 0 12px 32px rgba(2, 12, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+        .parchment {
+            background: linear-gradient(180deg, #fdf6e3 0%, #f5e6c8 100%);
+            border: 3px solid #92622a;
+            box-shadow: 0 18px 48px rgba(2, 12, 24, 0.65), inset 0 0 24px rgba(146, 98, 42, 0.15);
+            color: #3b2610;
+        }
+        .btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            border: 2px solid #fef08a;
+            color: #291503;
+            box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(0, 0, 0, 0.3);
+            transition: transform 0.08s ease;
+        }
+        .btn-gold:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #92400e; }
+        .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-teal {
+            background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+            border: 2px solid #99f6e4;
+            color: #f0fdfa;
+            box-shadow: 0 4px 0 #115e59;
+            transition: transform 0.08s ease;
+        }
+        .btn-teal:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #115e59; }
+        .btn-slate {
+            background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+            border: 2px solid #64748b;
+            color: #f1f5f9;
+            box-shadow: 0 4px 0 #0f172a;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full">
+
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD Supérieur -->
+    <div id="hud" class="hidden fixed inset-x-0 top-0 p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
+        <div class="wood-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-amber-50 pointer-events-auto">
+            <span class="font-extrabold text-rose-400">🏰 <span id="hudHp">15</span>/<span id="hudMaxHp">15</span></span>
+            <div class="h-4 w-px bg-amber-400/30"></div>
+            <span class="font-extrabold text-sky-300">🌊 Vague <span id="hudWave">1</span></span>
+        </div>
+
+        <div class="wood-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-amber-50 text-sm font-bold pointer-events-auto">
+            <span class="text-yellow-300">🪙 <span id="hudGold">120</span></span>
+            <span class="text-amber-200">🪵 <span id="hudWood">4</span></span>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btnStartWave" class="btn-gold rounded-xl px-3.5 py-1.5 font-title font-bold text-xs sm:text-sm cursor-pointer">
+                ⚔️ Lancer la vague
+            </button>
+            <button id="btnOpenLeaderboardHud" class="btn-teal rounded-xl px-2.5 py-1.5 font-title font-bold text-xs sm:text-sm cursor-pointer" title="Classement">
+                🏆
+            </button>
+            <button id="btnBackPortal" class="btn-slate rounded-xl px-2.5 py-1.5 font-title font-bold text-xs sm:text-sm cursor-pointer" title="Retour à l'Archipel">
+                🗺️
+            </button>
+        </div>
+    </div>
+
+    <!-- Panneau contextuel de construction / amélioration (bas d'écran) -->
+    <div id="buildPanel" class="hidden fixed inset-x-0 bottom-3 flex justify-center px-3 z-20 pointer-events-none">
+        <div class="wood-panel rounded-2xl p-3 max-w-2xl w-full text-amber-50 pointer-events-auto">
+            <div class="flex items-center justify-between mb-2">
+                <span id="buildPanelTitle" class="font-title font-bold text-amber-300 text-sm">Emplacement libre</span>
+                <button id="btnCloseBuild" class="text-xs px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer">✕</button>
+            </div>
+            <div id="buildOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Port du Bastion -->
+    <div id="hubScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 z-30">
+        <div class="wood-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center text-amber-50">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
+                🏰 Défense de l'Île
+            </div>
+            <h1 class="font-title text-3xl sm:text-4xl font-bold text-amber-300 drop-shadow mb-2">
+                Bastion de l'Archipel
+            </h1>
+            <p class="text-sky-100/90 text-sm mb-4">
+                Développe ton île, construis des tours et repousse les flottes pirates grâce à tes Pièces d'Or et ton Bois flotté !
+            </p>
+
+            <div id="playerBadge" class="hidden mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold">
+                🧭 Capitaine : <span id="playerCodeLabel" class="text-amber-300 font-extrabold"></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-2.5">
+                    <div class="text-xs text-sky-200/80">Pièces d'Or</div>
+                    <div class="text-lg font-extrabold text-yellow-300">🪙 <span id="hubGold">120</span></div>
+                </div>
+                <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-2.5">
+                    <div class="text-xs text-sky-200/80">Bois flotté</div>
+                    <div class="text-lg font-extrabold text-amber-200">🪵 <span id="hubWood">4</span></div>
+                </div>
+                <div class="bg-slate-900/60 border border-amber-400/30 rounded-2xl p-2.5">
+                    <div class="text-xs text-sky-200/80">Record</div>
+                    <div class="text-lg font-extrabold text-teal-300">Vague <span id="hubBest">0</span></div>
+                </div>
+            </div>
+
+            <div id="hubRank" class="hidden text-xs text-teal-300 font-bold mb-4"></div>
+
+            <div class="flex flex-col gap-3">
+                <button id="btnPlay" class="btn-gold rounded-2xl py-3.5 px-6 font-title text-xl font-bold cursor-pointer">
+                    ⚔️ Défendre le Bastion
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btnOpenLeaderboard" class="btn-teal rounded-2xl py-2.5 px-4 font-title text-base font-bold cursor-pointer">
+                        🏆 Classement
+                    </button>
+                    <button id="btnReturnArchipel" class="btn-slate rounded-2xl py-2.5 px-4 font-title text-sm font-bold cursor-pointer">
+                        🗺️ Archipel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Classement des Meilleurs Défenseurs -->
+    <div id="leaderboardScreen" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm z-40">
+        <div class="parchment rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-title text-2xl font-bold text-amber-950">🏆 Meilleurs Bastions</h2>
+                <button id="btnCloseLeaderboard" class="w-9 h-9 rounded-full bg-amber-900/15 hover:bg-amber-900/25 font-bold text-amber-950 cursor-pointer">✕</button>
+            </div>
+            <div id="leaderboardMe" class="hidden mb-3 px-3 py-2 rounded-xl bg-teal-700/15 border border-teal-700/30 text-teal-950 text-xs sm:text-sm font-bold text-center"></div>
+            <div id="leaderboardList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Écran de verrouillage (accès réservé via le portail des automatismes) -->
+    <div id="accessDeniedScreen" class="fixed inset-0 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md z-50">
+        <div class="wood-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center text-amber-50">
+            <div class="text-5xl mb-3">🔒</div>
+            <h2 class="font-title text-2xl sm:text-3xl font-bold text-amber-300 mb-2">Accès réservé</h2>
+            <p id="accessDeniedMsg" class="text-sky-100/90 text-sm mb-6">
+                Vérification de ton identifiant Capitaine en cours…
+            </p>
+            <button id="btnDeniedReturn" class="btn-gold rounded-2xl py-3 px-6 font-title text-base font-bold cursor-pointer">
+                🗺️ Retourner au portail
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast discret -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 wood-panel text-amber-200 px-4 py-2 rounded-full text-xs sm:text-sm font-bold z-50"></div>
+
+    <script type="module">
+        import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../js/storage/supabase_config.js';
+
+        /* =========================================================
+           0. AUTHENTIFICATION & SUPABASE (RGPD - code_eleve)
+           ========================================================= */
+        const urlParams = new URLSearchParams(window.location.search);
+        const PLAYER_CODE = (
+            urlParams.get('code') ||
+            localStorage.getItem('portail_maths_student_code') ||
+            localStorage.getItem('code_eleve') ||
+            ''
+        ).trim().toUpperCase() || null;
+
+        const LAUNCHED_FROM_PORTAL = (window.parent !== window) || urlParams.has('code');
+        let accessGranted = false;
+
+        function getHeaders() {
+            const headers = {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_ANON_KEY
+            };
+            if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+                headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
+            }
+            return headers;
+        }
+
+        async function callRpc(fnName, payload) {
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    console.error(`[Supabase RPC ${fnName}] HTTP ${res.status}:`, await res.text());
+                    return null;
+                }
+                const text = await res.text();
+                return text ? JSON.parse(text) : true;
+            } catch (err) {
+                console.error(`[Supabase RPC ${fnName}] Erreur réseau:`, err);
+                return null;
+            }
+        }
+
+        function blockAccess(reason) {
+            accessGranted = false;
+            document.getElementById('hubScreen').classList.add('hidden');
+            document.getElementById('accessDeniedMsg').textContent = reason;
+            document.getElementById('accessDeniedScreen').classList.remove('hidden');
+        }
+
+        function grantAccess() {
+            accessGranted = true;
+            document.getElementById('accessDeniedScreen').classList.add('hidden');
+            document.getElementById('hubScreen').classList.remove('hidden');
+        }
+
+        /* =========================================================
+           1. ÉTAT & ÉCONOMIE (partage de l'or/bois avec Cap sur l'Archipel)
+           ========================================================= */
+        const SHARED_KEY = PLAYER_CODE ? `cap_archipel_save_v2_${PLAYER_CODE}` : 'cap_archipel_save_v2';
+        const BASTION_KEY = PLAYER_CODE ? `bastion_archipel_save_v1_${PLAYER_CODE}` : 'bastion_archipel_save_v1';
+
+        const DEFAULT_SHARED = { gold: 120, wood: 4, energy: 5, bestDistance: 0 };
+        const DEFAULT_BASTION = {
+            bestWave: 0,
+            currentWave: 1,
+            hp: 15,
+            maxHp: 15,
+            slots: [
+                { id: 0, nx: 0.42, ny: 0.44, unlocked: true, tower: null },
+                { id: 1, nx: 0.58, ny: 0.44, unlocked: true, tower: null },
+                { id: 2, nx: 0.42, ny: 0.57, unlocked: true, tower: null },
+                { id: 3, nx: 0.58, ny: 0.57, unlocked: true, tower: null },
+                { id: 4, nx: 0.50, ny: 0.34, unlocked: false, unlockCost: 60, tower: null },
+                { id: 5, nx: 0.50, ny: 0.67, unlocked: false, unlockCost: 80, tower: null }
+            ]
+        };
+
+        let sharedState = { ...DEFAULT_SHARED };
+        let bastionState = structuredClone(DEFAULT_BASTION);
+
+        const TOWER_DEFS = {
+            cannon: { name: 'Canons', icon: '💣', gold: 60, wood: 0, range: 155, damage: 22, rate: 1.0, color: '#475569' },
+            mortar: { name: 'Mortier', icon: '💥', gold: 100, wood: 2, range: 175, damage: 34, rate: 0.55, splash: 48, color: '#92400e' },
+            frost:  { name: 'Filets/Glace', icon: '❄️', gold: 80, wood: 1, range: 145, damage: 10, rate: 1.1, slow: 0.5, color: '#0284c7' },
+            solar:  { name: 'Phare Solaire', icon: '🔆', gold: 140, wood: 3, range: 195, damage: 52, rate: 0.75, color: '#d97706' }
+        };
+
+        function loadLocal() {
+            try {
+                const rawS = localStorage.getItem(SHARED_KEY);
+                if (rawS) sharedState = { ...DEFAULT_SHARED, ...JSON.parse(rawS) };
+                const rawB = localStorage.getItem(BASTION_KEY);
+                if (rawB) {
+                    const parsed = JSON.parse(rawB);
+                    bastionState = { ...structuredClone(DEFAULT_BASTION), ...parsed };
+                }
+            } catch {}
+        }
+
+        function saveLocal() {
+            try {
+                localStorage.setItem(SHARED_KEY, JSON.stringify(sharedState));
+                localStorage.setItem(BASTION_KEY, JSON.stringify(bastionState));
+            } catch {}
+        }
+
+        async function syncToSupabase() {
+            if (!PLAYER_CODE) return;
+            await Promise.all([
+                callRpc('upsert_jeu_archipel', {
+                    p_code_eleve: PLAYER_CODE,
+                    p_best_distance: sharedState.bestDistance || 0,
+                    p_save: sharedState
+                }),
+                callRpc('upsert_jeu_bastion', {
+                    p_code_eleve: PLAYER_CODE,
+                    p_best_wave: bastionState.bestWave || 0,
+                    p_save: bastionState
+                })
+            ]);
+        }
+
+        async function verifyPortalAccess() {
+            if (!LAUNCHED_FROM_PORTAL) {
+                blockAccess("Ce jeu est uniquement accessible depuis le portail des automatismes.");
+                return false;
+            }
+            if (!PLAYER_CODE) {
+                blockAccess("Aucun identifiant élève détecté. Connecte-toi d'abord sur le portail.");
+                return false;
+            }
+            if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+                blockAccess("Configuration Supabase introuvable (js/storage/supabase_config.js).");
+                return false;
+            }
+            try {
+                const res = await fetch(
+                    `${SUPABASE_URL}/rest/v1/auto_profils?select=code_eleve,archipel_best_distance,archipel_save,bastion_best_wave,bastion_save&code_eleve=eq.${encodeURIComponent(PLAYER_CODE)}`,
+                    { method: 'GET', headers: getHeaders() }
+                );
+                if (!res.ok) {
+                    blockAccess("Impossible de vérifier ton identifiant auprès du serveur.");
+                    return false;
+                }
+                const rows = await res.json();
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    blockAccess(`L'identifiant « ${PLAYER_CODE} » n'est pas reconnu dans la base des automatismes.`);
+                    return false;
+                }
+                const remote = rows[0];
+                loadLocal();
+                if (remote.archipel_save && Object.keys(remote.archipel_save).length > 0) {
+                    sharedState = { ...DEFAULT_SHARED, ...remote.archipel_save };
+                }
+                if (remote.bastion_save && Object.keys(remote.bastion_save).length > 0) {
+                    bastionState = { ...structuredClone(DEFAULT_BASTION), ...remote.bastion_save };
+                }
+                if ((remote.bastion_best_wave || 0) > (bastionState.bestWave || 0)) {
+                    bastionState.bestWave = remote.bastion_best_wave;
+                }
+                saveLocal();
+                grantAccess();
+                refreshUI();
+                refreshRankBadge();
+                return true;
+            } catch {
+                blockAccess("Connexion impossible à la base de données.");
+                return false;
+            }
+        }
+
+        async function refreshRankBadge() {
+            const el = document.getElementById('hubRank');
+            if (!el || !PLAYER_CODE) return;
+            const data = await callRpc('get_classement_bastion', { p_code_eleve: PLAYER_CODE, p_limit: 1 });
+            if (data && data.me) {
+                el.textContent = `Classement : #${data.me.rang} / ${data.me.total_joueurs} (Vague ${data.me.best_wave})`;
+                el.classList.remove('hidden');
+            }
+        }
+
+        async function loadLeaderboard() {
+            const listEl = document.getElementById('leaderboardList');
+            const meEl = document.getElementById('leaderboardMe');
+            listEl.innerHTML = '<div class="text-center text-xs text-amber-900/70 py-4">Chargement…</div>';
+            const data = await callRpc('get_classement_bastion', { p_code_eleve: PLAYER_CODE, p_limit: 10 });
+            if (!data || !data.top || data.top.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs text-amber-900/70 py-4">Aucun bastion classé pour le moment.</div>';
+                meEl.classList.add('hidden');
+                return;
+            }
+            listEl.innerHTML = data.top.map(row => {
+                const medal = row.rang === 1 ? '🥇' : row.rang === 2 ? '🥈' : row.rang === 3 ? '🥉' : `#${row.rang}`;
+                const hi = row.is_me ? 'bg-amber-400/40 border-amber-700 ring-2 ring-amber-600/40' : 'bg-amber-900/10 border-amber-800/20';
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${hi} text-sm">
+                        <div class="flex items-center gap-2 font-bold text-amber-950">
+                            <span class="w-7 text-center">${medal}</span>
+                            <span>${row.code_eleve}</span>
+                            ${row.classe ? `<span class="text-[11px] font-semibold text-amber-900/70">(${row.classe})</span>` : ''}
+                            ${row.is_me ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-800 text-amber-50">TOI</span>' : ''}
+                        </div>
+                        <div class="font-extrabold text-amber-800">Vague ${row.best_wave}</div>
+                    </div>
+                `;
+            }).join('');
+            if (data.me) {
+                meEl.classList.remove('hidden');
+                meEl.innerHTML = `Ta position : <span class="font-extrabold">#${data.me.rang}</span> sur ${data.me.total_joueurs} (Vague ${data.me.best_wave})`;
+            } else {
+                meEl.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================
+           2. CANVAS & BOUCLE DE TOWER DEFENSE
+           ========================================================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let viewW = window.innerWidth, viewH = window.innerHeight;
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            viewW = window.innerWidth;
+            viewH = window.innerHeight;
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            canvas.style.width = viewW + 'px';
+            canvas.style.height = viewH + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let mode = 'hub'; // 'hub' | 'playing'
+        let waveActive = false;
+        let spawnQueue = [];
+        let spawnTimer = 0;
+        let enemies = [];
+        let shots = [];
+        let particles = [];
+        let selectedSlotId = null;
+        let globalTime = 0;
+        let lastTime = performance.now();
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function refreshUI() {
+            document.getElementById('hubGold').textContent = sharedState.gold || 0;
+            document.getElementById('hubWood').textContent = sharedState.wood || 0;
+            document.getElementById('hubBest').textContent = bastionState.bestWave || 0;
+            document.getElementById('hudGold').textContent = sharedState.gold || 0;
+            document.getElementById('hudWood').textContent = sharedState.wood || 0;
+            document.getElementById('hudHp').textContent = bastionState.hp;
+            document.getElementById('hudMaxHp').textContent = bastionState.maxHp;
+            document.getElementById('hudWave').textContent = bastionState.currentWave;
+            document.getElementById('btnStartWave').disabled = waveActive;
+            document.getElementById('btnStartWave').textContent = waveActive ? '⏳ Vague en cours…' : `⚔️ Lancer Vague ${bastionState.currentWave}`;
+            if (PLAYER_CODE) {
+                document.getElementById('playerCodeLabel').textContent = PLAYER_CODE;
+                document.getElementById('playerBadge').classList.remove('hidden');
+            }
+        }
+
+        function openBuildPanel(slot) {
+            selectedSlotId = slot.id;
+            const panel = document.getElementById('buildPanel');
+            const title = document.getElementById('buildPanelTitle');
+            const opts = document.getElementById('buildOptions');
+            opts.innerHTML = '';
+
+            if (!slot.unlocked) {
+                title.textContent = `Terrain verrouillé — Débloquer (${slot.unlockCost} 🪙)`;
+                const btn = document.createElement('button');
+                btn.className = 'btn-gold col-span-2 sm:col-span-4 rounded-xl py-2 font-title font-bold text-sm cursor-pointer';
+                btn.disabled = (sharedState.gold || 0) < slot.unlockCost;
+                btn.textContent = `🔓 Débloquer cet emplacement (${slot.unlockCost} PO)`;
+                btn.onclick = () => {
+                    if ((sharedState.gold || 0) < slot.unlockCost) return;
+                    sharedState.gold -= slot.unlockCost;
+                    slot.unlocked = true;
+                    saveLocal();
+                    syncToSupabase();
+                    refreshUI();
+                    openBuildPanel(slot);
+                    showToast('Nouvel emplacement débloqué !');
+                };
+                opts.appendChild(btn);
+            } else if (!slot.tower) {
+                title.textContent = 'Construire une défense';
+                Object.entries(TOWER_DEFS).forEach(([key, def]) => {
+                    const canBuy = (sharedState.gold || 0) >= def.gold && (sharedState.wood || 0) >= def.wood;
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-slate rounded-xl p-2 text-left text-xs cursor-pointer disabled:opacity-40';
+                    btn.disabled = !canBuy;
+                    btn.innerHTML = `
+                        <div class="font-bold text-amber-200">${def.icon} ${def.name}</div>
+                        <div class="text-[11px] text-sky-200/80">🪙 ${def.gold} ${def.wood > 0 ? `• 🪵 ${def.wood}` : ''}</div>
+                    `;
+                    btn.onclick = () => {
+                        if ((sharedState.gold || 0) < def.gold || (sharedState.wood || 0) < def.wood) return;
+                        sharedState.gold -= def.gold;
+                        sharedState.wood -= def.wood;
+                        slot.tower = { type: key, level: 1, cd: 0 };
+                        saveLocal();
+                        syncToSupabase();
+                        refreshUI();
+                        openBuildPanel(slot);
+                        showToast(`${def.icon} ${def.name} construit !`);
+                    };
+                    opts.appendChild(btn);
+                });
+            } else {
+                const def = TOWER_DEFS[slot.tower.type];
+                const upgCost = Math.round(def.gold * 0.85 * slot.tower.level);
+                const maxLvl = slot.tower.level >= 3;
+                title.textContent = `${def.icon} ${def.name} — Niv. ${slot.tower.level}/3`;
+
+                const upgBtn = document.createElement('button');
+                upgBtn.className = 'btn-gold col-span-2 rounded-xl py-2 font-title font-bold text-xs cursor-pointer';
+                upgBtn.disabled = maxLvl || (sharedState.gold || 0) < upgCost;
+                upgBtn.textContent = maxLvl ? 'NIVEAU MAX' : `⬆️ Améliorer (${upgCost} 🪙)`;
+                upgBtn.onclick = () => {
+                    if (maxLvl || (sharedState.gold || 0) < upgCost) return;
+                    sharedState.gold -= upgCost;
+                    slot.tower.level += 1;
+                    saveLocal();
+                    syncToSupabase();
+                    refreshUI();
+                    openBuildPanel(slot);
+                    showToast(`${def.name} niveau ${slot.tower.level} !`);
+                };
+
+                const sellValue = Math.round(def.gold * 0.5 * slot.tower.level);
+                const sellBtn = document.createElement('button');
+                sellBtn.className = 'btn-slate col-span-2 rounded-xl py-2 font-title font-bold text-xs cursor-pointer';
+                sellBtn.textContent = `💰 Revendre (+${sellValue} 🪙)`;
+                sellBtn.onclick = () => {
+                    sharedState.gold = (sharedState.gold || 0) + sellValue;
+                    slot.tower = null;
+                    saveLocal();
+                    syncToSupabase();
+                    refreshUI();
+                    panel.classList.add('hidden');
+                    selectedSlotId = null;
+                };
+
+                opts.appendChild(upgBtn);
+                opts.appendChild(sellBtn);
+            }
+            panel.classList.remove('hidden');
+        }
+
+        function startWave() {
+            if (waveActive) return;
+            waveActive = true;
+            const w = bastionState.currentWave;
+            spawnQueue = [];
+            const count = 5 + w * 2;
+            for (let i = 0; i < count; i++) {
+                const r = Math.random();
+                if (w % 5 === 0 && i === count - 1) spawnQueue.push('boss');
+                else if (w >= 3 && r < 0.25) spawnQueue.push('frigate');
+                else if (r < 0.55) spawnQueue.push('boat');
+                else spawnQueue.push('brig');
+            }
+            spawnTimer = 0.2;
+            refreshUI();
+        }
+
+        function spawnEnemy(kind) {
+            const w = bastionState.currentWave;
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.max(viewW, viewH) * 0.58;
+            const cx = viewW / 2, cy = viewH / 2;
+            const scale = 1 + (w - 1) * 0.22;
+            const stats = {
+                boat:    { hp: 40 * scale, speed: 58, reward: 6, wood: 0, dmg: 1, r: 9, color: '#fbbf24' },
+                brig:    { hp: 75 * scale, speed: 42, reward: 10, wood: 0.25, dmg: 1, r: 12, color: '#dc2626' },
+                frigate: { hp: 145 * scale, speed: 30, reward: 18, wood: 0.45, dmg: 2, r: 15, color: '#334155' },
+                boss:    { hp: 420 * scale, speed: 24, reward: 55, wood: 1, dmg: 4, r: 22, color: '#7f1d1d' }
+            }[kind];
+
+            enemies.push({
+                kind,
+                x: cx + Math.cos(angle) * dist,
+                y: cy + Math.sin(angle) * dist,
+                hp: stats.hp,
+                maxHp: stats.hp,
+                speed: stats.speed,
+                reward: stats.reward,
+                woodChance: stats.wood,
+                dmg: stats.dmg,
+                r: stats.r,
+                color: stats.color,
+                slowTimer: 0
+            });
+        }
+
+        function spawnParticles(x, y, color, count = 8) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = 30 + Math.random() * 80;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.45, maxLife: 0.45, color });
+            }
+        }
+
+        function update(dt) {
+            globalTime += dt;
+            if (mode !== 'playing') return;
+
+            const cx = viewW / 2, cy = viewH / 2;
+
+            if (waveActive) {
+                if (spawnQueue.length > 0) {
+                    spawnTimer -= dt;
+                    if (spawnTimer <= 0) {
+                        spawnEnemy(spawnQueue.shift());
+                        spawnTimer = Math.max(0.55, 1.15 - bastionState.currentWave * 0.04);
+                    }
+                } else if (enemies.length === 0) {
+                    // Vague terminée !
+                    waveActive = false;
+                    const bonusGold = 15 + bastionState.currentWave * 5;
+                    sharedState.gold = (sharedState.gold || 0) + bonusGold;
+                    sharedState.wood = (sharedState.wood || 0) + (bastionState.currentWave % 2 === 0 ? 1 : 0);
+                    if (bastionState.currentWave > bastionState.bestWave) {
+                        bastionState.bestWave = bastionState.currentWave;
+                    }
+                    bastionState.currentWave += 1;
+                    bastionState.hp = Math.min(bastionState.maxHp, bastionState.hp + 1);
+                    saveLocal();
+                    syncToSupabase();
+                    refreshUI();
+                    showToast(`Vague repoussée ! +${bonusGold} PO`);
+                }
+            }
+
+            // Ennemis vers la citadelle
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                if (e.slowTimer > 0) e.slowTimer -= dt;
+                const spd = e.slowTimer > 0 ? e.speed * 0.5 : e.speed;
+                const dx = cx - e.x, dy = cy - e.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                e.x += (dx / dist) * spd * dt;
+                e.y += (dy / dist) * spd * dt;
+
+                if (dist < 42) {
+                    bastionState.hp = Math.max(0, bastionState.hp - e.dmg);
+                    spawnParticles(e.x, e.y, '#ef4444', 12);
+                    enemies.splice(i, 1);
+                    refreshUI();
+                    if (bastionState.hp <= 0) {
+                        waveActive = false;
+                        enemies = [];
+                        spawnQueue = [];
+                        shots = [];
+                        bastionState.hp = bastionState.maxHp;
+                        bastionState.currentWave = 1;
+                        saveLocal();
+                        syncToSupabase();
+                        refreshUI();
+                        showToast('Bastion submergé ! Ton île et ton or sont conservés.');
+                        break;
+                    }
+                }
+            }
+
+            // Tours
+            bastionState.slots.forEach(slot => {
+                if (!slot.tower) return;
+                const def = TOWER_DEFS[slot.tower.type];
+                const sx = slot.nx * viewW, sy = slot.ny * viewH;
+                slot.tower.cd = Math.max(0, slot.tower.cd - dt);
+                if (slot.tower.cd > 0) return;
+
+                let target = null, bestDist = def.range;
+                for (const e of enemies) {
+                    const d = Math.hypot(e.x - sx, e.y - sy);
+                    if (d <= bestDist) { bestDist = d; target = e; }
+                }
+                if (target) {
+                    const lvlMult = 1 + (slot.tower.level - 1) * 0.45;
+                    slot.tower.cd = 1 / (def.rate * (1 + (slot.tower.level - 1) * 0.12));
+                    shots.push({
+                        x: sx, y: sy,
+                        tx: target.x, ty: target.y,
+                        target,
+                        speed: 380,
+                        damage: def.damage * lvlMult,
+                        splash: def.splash || 0,
+                        slow: def.slow || 0,
+                        color: def.color
+                    });
+                }
+            });
+
+            // Projectiles
+            for (let i = shots.length - 1; i >= 0; i--) {
+                const s = shots[i];
+                if (s.target && enemies.includes(s.target)) { s.tx = s.target.x; s.ty = s.target.y; }
+                const dx = s.tx - s.x, dy = s.ty - s.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                if (dist < 14) {
+                    const applyHit = (e) => {
+                        e.hp -= s.damage;
+                        if (s.slow) e.slowTimer = 2.0;
+                    };
+                    if (s.splash > 0) {
+                        enemies.forEach(e => { if (Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) applyHit(e); });
+                        spawnParticles(s.tx, s.ty, '#fb923c', 12);
+                    } else if (s.target && enemies.includes(s.target)) {
+                        applyHit(s.target);
+                        spawnParticles(s.tx, s.ty, s.color, 5);
+                    }
+                    // Nettoyage des ennemis détruits
+                    for (let j = enemies.length - 1; j >= 0; j--) {
+                        if (enemies[j].hp <= 0) {
+                            const dead = enemies[j];
+                            sharedState.gold = (sharedState.gold || 0) + dead.reward;
+                            if (Math.random() < dead.woodChance) sharedState.wood = (sharedState.wood || 0) + 1;
+                            spawnParticles(dead.x, dead.y, '#fde047', 10);
+                            enemies.splice(j, 1);
+                            refreshUI();
+                        }
+                    }
+                    shots.splice(i, 1);
+                } else {
+                    s.x += (dx / dist) * s.speed * dt;
+                    s.y += (dy / dist) * s.speed * dt;
+                }
+            }
+
+            // Particules
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function render() {
+            const bg = ctx.createRadialGradient(viewW / 2, viewH / 2, 40, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.7);
+            bg.addColorStop(0, '#0f6a8c');
+            bg.addColorStop(0.55, '#0b4a69');
+            bg.addColorStop(1, '#072a40');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            // Île centrale
+            const cx = viewW / 2, cy = viewH / 2;
+            const rx = Math.min(viewW * 0.24, 210);
+            const ry = Math.min(viewH * 0.24, 175);
+
+            // Écume
+            const pulse = 1.07 + Math.sin(globalTime * 2.2) * 0.025;
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.25)';
+            ctx.beginPath(); ctx.ellipse(cx, cy, rx * pulse, ry * pulse, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Plage
+            ctx.fillStyle = '#e6c585'; ctx.strokeStyle = '#c29951'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Herbe
+            ctx.fillStyle = '#2d8a4e';
+            ctx.beginPath(); ctx.ellipse(cx, cy, rx * 0.84, ry * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Citadelle centrale
+            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.font = '28px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🏰', cx, cy + 1);
+
+            // Emplacements de défense
+            bastionState.slots.forEach(slot => {
+                const sx = slot.nx * viewW, sy = slot.ny * viewH;
+                const isSel = slot.id === selectedSlotId;
+                ctx.save();
+                ctx.translate(sx, sy);
+
+                if (isSel && slot.tower) {
+                    const def = TOWER_DEFS[slot.tower.type];
+                    ctx.strokeStyle = 'rgba(254, 240, 138, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(0, 0, def.range, 0, Math.PI * 2); ctx.stroke();
+                }
+
+                ctx.fillStyle = !slot.unlocked ? 'rgba(15, 23, 42, 0.45)' : (slot.tower ? TOWER_DEFS[slot.tower.type].color : 'rgba(254, 243, 199, 0.65)');
+                ctx.strokeStyle = isSel ? '#fde047' : '#3b2610';
+                ctx.lineWidth = isSel ? 3.5 : 2;
+                ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                if (!slot.unlocked) ctx.fillText('🔒', 0, 1);
+                else if (!slot.tower) ctx.fillText('➕', 0, 1);
+                else {
+                    ctx.fillText(TOWER_DEFS[slot.tower.type].icon, 0, 1);
+                    ctx.font = 'bold 10px Nunito';
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(`N${slot.tower.level}`, 0, 27);
+                }
+                ctx.restore();
+            });
+
+            // Ennemis
+            enemies.forEach(e => {
+                ctx.save();
+                ctx.translate(e.x, e.y);
+                ctx.fillStyle = e.color;
+                ctx.strokeStyle = e.slowTimer > 0 ? '#38bdf8' : '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                // Barre de vie
+                const bw = e.r * 2.2;
+                ctx.fillStyle = 'rgba(15,23,42,0.75)';
+                ctx.fillRect(-bw / 2, -e.r - 9, bw, 4);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(-bw / 2, -e.r - 9, bw * Math.max(0, e.hp / e.maxHp), 4);
+                ctx.restore();
+            });
+
+            // Projectiles
+            shots.forEach(s => {
+                ctx.fillStyle = s.color;
+                ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Particules
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        // Interaction clic/tactile sur les emplacements
+        canvas.addEventListener('pointerdown', (e) => {
+            if (mode !== 'playing') return;
+            const rect = canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const hit = bastionState.slots.find(s => Math.hypot(px - s.nx * viewW, py - s.ny * viewH) < 30);
+            if (hit) openBuildPanel(hit);
+            else {
+                selectedSlotId = null;
+                document.getElementById('buildPanel').classList.add('hidden');
+            }
+        });
+
+        // Événements UI
+        document.getElementById('btnPlay').addEventListener('click', () => {
+            if (!accessGranted) { verifyPortalAccess(); return; }
+            mode = 'playing';
+            document.getElementById('hubScreen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            refreshUI();
+        });
+        document.getElementById('btnStartWave').addEventListener('click', startWave);
+        document.getElementById('btnCloseBuild').addEventListener('click', () => {
+            selectedSlotId = null;
+            document.getElementById('buildPanel').classList.add('hidden');
+        });
+        document.getElementById('btnOpenLeaderboard').addEventListener('click', () => {
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+            loadLeaderboard();
+        });
+        document.getElementById('btnOpenLeaderboardHud').addEventListener('click', () => {
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+            loadLeaderboard();
+        });
+        document.getElementById('btnCloseLeaderboard').addEventListener('click', () => {
+            document.getElementById('leaderboardScreen').classList.add('hidden');
+        });
+        const goBack = () => {
+            if (window.parent !== window) window.parent.postMessage({ type: 'CLOSE_MINIGAME' }, '*');
+            else window.location.href = '../index.html';
+        };
+        document.getElementById('btnReturnArchipel').addEventListener('click', goBack);
+        document.getElementById('btnBackPortal').addEventListener('click', goBack);
+        document.getElementById('btnDeniedReturn').addEventListener('click', goBack);
+
+        verifyPortalAccess();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
