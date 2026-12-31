@@ -10,9 +10,8 @@
   <!-- MathLive pour la saisie mathématique -->
   <script defer src="https://unpkg.com/mathlive"></script>
 
-  <!-- Supabase & configuration partagée du Portail Maths -->
+  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./shared/config.js" onerror="window.PORTAIL_CONFIG = window.PORTAIL_CONFIG || {};"></script>
 
   <!-- KaTeX (rendu LaTeX) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -212,8 +211,10 @@
     </section>
   </div>
 
-  <!-- Passerelle Cap sur l'Archipel -->
-  <script>
+  <!-- Passerelle Cap sur l'Archipel (module ES avec supabase_config.js) -->
+  <script type="module">
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from './js/storage/supabase_config.js';
+
     function getArchipelSaveKey(studentCode) {
       const code = (
         studentCode ||
@@ -242,11 +243,11 @@
       };
     }
 
-    function updatePortalWindBadge(studentCode) {
+    window.updatePortalWindBadge = function (studentCode) {
       const el = document.getElementById('portalWindCount');
       if (!el) return;
       el.textContent = getArchipelSave(studentCode).energy ?? 5;
-    }
+    };
 
     window.creditCapArchipel = async function ({
       studentCode,
@@ -291,19 +292,18 @@
       save.gold = (save.gold || 0) + goldGain;
       save.energy = (save.energy || 0) + energyGain;
       try { localStorage.setItem(key, JSON.stringify(save)); } catch {}
-      updatePortalWindBadge(code);
+      window.updatePortalWindBadge(code);
 
-      const cfg = window.PORTAIL_CONFIG || {};
-      if (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
         const headers = {
           'Content-Type': 'application/json',
-          'apikey': cfg.SUPABASE_ANON_KEY
+          'apikey': SUPABASE_ANON_KEY
         };
-        if (cfg.SUPABASE_ANON_KEY.startsWith('eyJ')) {
-          headers['Authorization'] = `Bearer ${cfg.SUPABASE_ANON_KEY}`;
+        if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
+          headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
         }
         try {
-          await fetch(`${cfg.SUPABASE_URL}/rest/v1/rpc/upsert_jeu_archipel`, {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/upsert_jeu_archipel`, {
             method: 'POST',
             headers,
             body: JSON.stringify({
@@ -312,7 +312,12 @@
               p_save: save
             })
           });
-        } catch {}
+          if (!res.ok) {
+            console.error('[creditCapArchipel] Erreur Supabase:', res.status, await res.text());
+          }
+        } catch (err) {
+          console.error('[creditCapArchipel] Erreur réseau:', err);
+        }
       }
 
       return { goldGain, energyGain, totalGold: save.gold, totalEnergy: save.energy };
@@ -331,10 +336,11 @@
       window.location.href = `./games/cap_archipel.html?code=${encodeURIComponent(code)}`;
     });
 
-    updatePortalWindBadge();
+    window.updatePortalWindBadge();
   </script>
 
   <!-- Script principal -->
   <script type="module" src="./js/app.js"></script>
 </body>
 </html>
+
