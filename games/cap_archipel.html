@@ -75,8 +75,6 @@
     </style>
 </head>
 <body class="relative w-full h-full">
-    <script type="module">
-  import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../js/storage/supabase_config.js';
 
     <!-- Canvas plein écran -->
     <canvas id="gameCanvas"></canvas>
@@ -247,7 +245,8 @@
     <!-- Message Toast discret -->
     <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 wood-panel text-amber-200 px-4 py-2 rounded-full text-sm font-bold z-50"></div>
 
-    <script>
+    <script type="module">
+        import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../js/storage/supabase_config.js';
         /* =========================================================
            0. INTÉGRATION PLATEFORME & SUPABASE (via shared/config.js)
            ========================================================= */
