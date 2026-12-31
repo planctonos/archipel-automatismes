@@ -133,3 +133,27 @@ export async function loadProgressFromSupabase(profilId, islandId = 'ile1') {
     return null;
   }
 }
+
+/**
+ * Enregistre une réponse / tentative dans auto_historique.
+ */
+export async function logHistoryToSupabase(profilId, islandId, skillId, score, total = 1, tempsSec = null) {
+  const sb = getSupabaseClient();
+  if (!sb || !profilId || !islandId || !skillId) return;
+
+  const payload = {
+    profil_id: profilId,
+    island_id: islandId,
+    skill_id: skillId,
+    score: Math.max(0, Number(score) || 0),
+    total: Math.max(1, Number(total) || 1),
+    temps_sec: tempsSec != null ? Math.max(0, Math.round(Number(tempsSec))) : null
+  };
+
+  try {
+    const { error } = await sb.from('auto_historique').insert(payload);
+    if (error) console.warn('[Supabase history]', error.message);
+  } catch (err) {
+    console.warn('[Supabase offline]', err.message);
+  }
+}
