@@ -933,7 +933,7 @@
         </div>`;
     }
 
-    function openDrawer(profilId, idx) {
+    async function openDrawer(profilId, idx) {
       const p = state.profils.find(x => x.id === profilId);
       if (!p) return;
       const name = getDisplayName(p.code_eleve);
@@ -941,7 +941,7 @@
       document.getElementById("drawerSub").textContent = `${getStudentClass(p)} · Dernière activité : ${formatDate(p.last_seen_at)}`;
 
       const sMap = idx[p.id] || {};
-      const html = state.islands.map(isl => {
+      const skillsHtml = state.islands.map(isl => {
         const items = isl.skills
           .map(sk => ({ sk, rec: sMap[sk.key] }))
           .filter(x => x.rec);
@@ -962,9 +962,50 @@
           </ul>`;
       }).join("");
 
-      document.getElementById("drawerBody").innerHTML = html || `<p class="muted">Aucune compétence enregistrée pour cet élève.</p>`;
+      const body = document.getElementById("drawerBody");
+      body.innerHTML = `
+        <h3 style="margin:0 0 6px; font-size:0.95rem;">Activité récente (20 dernières tentatives)</h3>
+        <div id="drawerHistory" class="muted" style="font-size:0.84rem; margin-bottom:16px;">Chargement…</div>
+        ${skillsHtml || `<p class="muted">Aucune compétence enregistrée pour cet élève.</p>`}
+      `;
+
       document.getElementById("drawerBackdrop").style.display = "block";
       document.getElementById("studentDrawer").classList.add("open");
+
+      const histEl = document.getElementById("drawerHistory");
+      if (state.demoMode) {
+        histEl.innerHTML = `<p class="muted">Historique non disponible en mode démo.</p>`;
+        return;
+      }
+
+      try {
+        const rows = await fetchTable(
+          "auto_historique",
+          `?select=island_id,skill_id,score,total,temps_sec,created_at&profil_id=eq.${encodeURIComponent(p.id)}&order=created_at.desc&limit=20`
+        );
+        if (!rows.length) {
+          histEl.innerHTML = `<p class="muted">Aucune tentative enregistrée pour le moment.</p>`;
+          return;
+        }
+        histEl.innerHTML = `
+          <ul class="mini-list">
+            ${rows.map(r => {
+              const ok = Number(r.score) >= Number(r.total);
+              const badgeColor = ok ? "background:#dcfce7;color:#166534;" : "background:#fee2e2;color:#b91c1c;";
+              const temps = r.temps_sec != null ? `${r.temps_sec} s` : "—";
+              return `
+                <li>
+                  <div>
+                    <strong>${escapeHtml(formatSkillLabel(r.skill_id))}</strong>
+                    <div class="muted" style="font-size:0.78rem;">${formatDate(r.created_at)} · ${temps}</div>
+                  </div>
+                  <span class="badge" style="${badgeColor}">${r.score}/${r.total}</span>
+                </li>`;
+            }).join("")}
+          </ul>`;
+      } catch (err) {
+        histEl.innerHTML = `<p class="muted">Impossible de charger l'historique (${escapeHtml(err.message)}).</p>`;
+      }
     }
 
     function closeDrawer() {
