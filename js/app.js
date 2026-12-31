@@ -22,6 +22,12 @@ import {
   syncNodeToSupabase,
   loadProgressFromSupabase
 } from './storage/supabase_sync.js';
+import {
+  getOrCreateProfile,
+  syncNodeToSupabase,
+  loadProgressFromSupabase,
+  logHistoryToSupabase
+} from './storage/supabase_sync.js';
 
 const ISLANDS = [
   {
@@ -1071,6 +1077,14 @@ function submitAnswer(rawValue) {
   // Synchronisation silencieuse vers Supabase (si l'élève est connecté)
   if (studentProfile?.id) {
     syncNodeToSupabase(studentProfile.id, activeNodeId, ns, getCurrentIslandId());
+    logHistoryToSupabase(
+      studentProfile.id,
+      getCurrentIslandId(),
+      activeNodeId,
+      isCorrect ? 1 : 0,
+      1,
+      Math.round(elapsedMs / 1000)
+    );
   }
 
   if (isCorrect) {
