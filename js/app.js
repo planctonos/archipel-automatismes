@@ -2,7 +2,7 @@
  * js/app.js
  * Orchestrateur principal de l'application (vue carte <-> vue quiz <-> diagnostic).
  */
-
+import { creditCapArchipel, updatePortalWindBadge } from './storage/archipel_bridge.js';
 import { generateIle1Question } from './ile1_generators.js';
 import { generateIle3Question } from './ile3_generators.js';
 import { generateIle5Question } from './ile5_generators.js';
@@ -332,8 +332,8 @@ async function initStudentSession(forcePrompt = false) {
   localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(profile));
   // Synchronisation avec la passerelle Cap sur l'Archipel
   localStorage.setItem('code_eleve', profile.code_eleve);
-  if (typeof window.updatePortalWindBadge === 'function') {
-    window.updatePortalWindBadge(profile.code_eleve);
+  if (typeof updatePortalWindBadge === 'function') {
+    updatePortalWindBadge(profile.code_eleve);
   }
   updateStudentBadge(profile);
   return profile;
@@ -390,10 +390,10 @@ function updateStudentBadge(profile) {
 
 // --- RÉCOMPENSES CAP SUR L'ARCHIPEL ---
 function creditArchipelQuietly({ score = 0, total = 1, mode = 'libre', levelUp = false }) {
-  if (typeof window.creditCapArchipel !== 'function') return;
+  if (typeof creditCapArchipel !== 'function') return;
   const code = studentProfile?.code_eleve;
   if (!code) return;
-  window.creditCapArchipel({ studentCode: code, score, total, mode, levelUp });
+  creditCapArchipel({ studentCode: code, score, total, mode, levelUp });
 }
 
 // --- NAVIGATION SUR LES ÎLES ---
