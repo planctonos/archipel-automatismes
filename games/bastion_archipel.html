@@ -78,8 +78,8 @@
         <div class="wood-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-amber-50 text-sm font-bold pointer-events-auto">
             <span class="text-yellow-300">🪙 <span id="hudGold">120</span></span>
             <span class="text-amber-200">🪵 <span id="hudWood">4</span></span>
-			<span class="text-sky-300">💨 <span id="hudEnergy">5</span>/8</span>
-		</div>
+            <span class="text-sky-300">💨 <span id="hudEnergy">5</span>/8</span>
+        </div>
 
         <div class="flex items-center gap-2 pointer-events-auto">
             <button id="btnStartWave" class="btn-gold rounded-xl px-3.5 py-1.5 font-title font-bold text-xs sm:text-sm cursor-pointer">
@@ -181,6 +181,28 @@
         </div>
     </div>
 
+    <!-- Modale Sauve ta vague (question d'automatisme) -->
+    <div id="saveWaveModal" class="hidden fixed inset-0 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm z-50">
+        <div class="wood-panel rounded-3xl p-6 max-w-sm w-full text-center text-amber-50">
+            <div class="text-4xl mb-2">🆘</div>
+            <h2 class="font-title text-2xl font-bold text-amber-300 mb-1">Sauve ta vague !</h2>
+            <p class="text-sky-100/90 text-xs sm:text-sm mb-4">
+                Ton bastion est tombé ! Réponds correctement pour récupérer <b>+5 PV</b> et continuer la vague :
+            </p>
+            <div id="saveWaveQuestion" class="bg-slate-900/70 border border-amber-400/40 rounded-2xl py-3 px-4 text-xl font-extrabold text-yellow-300 mb-4"></div>
+            <input id="saveWaveInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Ta réponse…"
+                   class="w-full rounded-xl px-4 py-2.5 text-center font-bold text-slate-900 bg-amber-50 border-2 border-amber-400 focus:outline-none mb-3">
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btnSaveWaveGiveUp" class="btn-slate rounded-xl py-2.5 font-title font-bold text-sm cursor-pointer">
+                    Abandonner
+                </button>
+                <button id="btnSaveWaveSubmit" class="btn-gold rounded-xl py-2.5 font-title font-bold text-sm cursor-pointer">
+                    Valider
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast discret -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 wood-panel text-amber-200 px-4 py-2 rounded-full text-xs sm:text-sm font-bold z-50"></div>
 
@@ -270,7 +292,7 @@
         let sharedState = { ...DEFAULT_SHARED };
         let bastionState = structuredClone(DEFAULT_BASTION);
 
-		const TOWER_DEFS = {
+        const TOWER_DEFS = {
             cannon: { name: 'Canons', icon: '💣', gold: 60, wood: 0, range: 240, damage: 22, rate: 1.0, color: '#475569', desc: 'Tir direct rapide et polyvalent' },
             mortar: { name: 'Mortier', icon: '💥', gold: 100, wood: 2, range: 270, damage: 34, rate: 0.55, splash: 52, color: '#92400e', desc: 'Dégâts de zone (idéal en groupe)' },
             frost:  { name: 'Filets/Glace', icon: '❄️', gold: 80, wood: 1, range: 230, damage: 10, rate: 1.1, slow: 0.5, color: '#0284c7', desc: 'Ralentit les navires et leurs tirs' },
@@ -479,6 +501,9 @@
 
         let mode = 'hub';
         let waveActive = false;
+        let saveWaveUsedThisWave = false;
+        let saveWaveActive = false;
+        let currentSaveAnswer = null;
         let spawnQueue = [];
         let spawnTimer = 0;
         let enemies = [];
@@ -510,7 +535,7 @@
             document.getElementById('hubBest').textContent = bastionState.bestWave || 0;
             document.getElementById('hudGold').textContent = sharedState.gold || 0;
             document.getElementById('hudWood').textContent = sharedState.wood || 0;
-			const hudEnergyEl = document.getElementById('hudEnergy');
+            const hudEnergyEl = document.getElementById('hudEnergy');
             if (hudEnergyEl) hudEnergyEl.textContent = sharedState.energy ?? 5;
             document.getElementById('hudHp').textContent = bastionState.hp;
             document.getElementById('hudMaxHp').textContent = bastionState.maxHp;
@@ -554,7 +579,7 @@
                     const btn = document.createElement('button');
                     btn.className = 'btn-slate rounded-xl p-2 text-left text-xs cursor-pointer disabled:opacity-40';
                     btn.disabled = !canBuy;
-					btn.innerHTML = `
+                    btn.innerHTML = `
                         <div class="font-bold text-amber-200">${def.icon} ${def.name}</div>
                         <div class="text-[10px] text-amber-50/80 leading-tight my-0.5">${def.desc}</div>
                         <div class="text-[11px] font-bold text-sky-200/90">🪙 ${def.gold} ${def.wood > 0 ? `• 🪵 ${def.wood}` : ''} • ⚔️ ${def.damage}</div>
@@ -575,7 +600,7 @@
             } else {
                 const def = TOWER_DEFS[slot.tower.type];
                 const upgCost = Math.round(def.gold * 1.3 * slot.tower.level);
-                const upgWood = slot.tower.level; // 1 Bois pour Niv. 2, 2 Bois pour Niv. 3
+                const upgWood = slot.tower.level;
                 const maxLvl = slot.tower.level >= 3;
                 title.textContent = `${def.icon} ${def.name} — Niv. ${slot.tower.level}/3`;
 
@@ -625,6 +650,7 @@
             saveLocal();
             syncToSupabase();
             waveActive = true;
+            saveWaveUsedThisWave = false;
             const w = bastionState.currentWave;
             spawnQueue = [];
             const count = 5 + w * 2;
@@ -651,8 +677,7 @@
                 frigate: { hp: 145 * scale, speed: 30, reward: 9, wood: 0.3, dmg: 2, r: 20, fireRate: 2.0 },
                 boss:    { hp: 420 * scale, speed: 24, reward: 28, wood: 1, dmg: 4, r: 28, fireRate: 1.6 }
             }[kind];
-            
-            // Les bateaux s'arrêtent au large de la plage (ne rentrent jamais sur l'île)
+
             const stopDistFactor = kind === 'boss' ? 1.48 : (kind === 'frigate' ? 1.38 : 1.28 + Math.random() * 0.14);
 
             enemies.push({
@@ -714,7 +739,7 @@
                 if (ft.life <= 0) floatingTexts.splice(i, 1);
             }
 
-            if (mode !== 'playing') return;
+            if (mode !== 'playing' || saveWaveActive) return;
 
             const cx = viewW / 2, cy = viewH / 2;
             const { rx, ry } = getIslandRadii();
@@ -729,7 +754,7 @@
                 } else if (enemies.length === 0) {
                     waveActive = false;
                     enemyShots = [];
-					const bonusGold = 10 + bastionState.currentWave * 2;
+                    const bonusGold = 10 + bastionState.currentWave * 2;
                     sharedState.gold = (sharedState.gold || 0) + bonusGold;
                     sharedState.wood = (sharedState.wood || 0) + (bastionState.currentWave % 3 === 0 ? 1 : 0);
                     if (bastionState.currentWave > bastionState.bestWave) {
@@ -744,7 +769,6 @@
                 }
             }
 
-            // Déplacement & tir des navires ennemis (ils jettent l'ancre au large de la plage)
             for (let i = enemies.length - 1; i >= 0; i--) {
                 const e = enemies[i];
                 e.wobble += dt * 4.2;
@@ -762,7 +786,6 @@
                     e.y += (dy / dist) * spd * dt;
                 } else {
                     e.atAnchor = true;
-                    // Léger tangage sur place au mouillage
                     e.fireCd -= dt * (e.slowTimer > 0 ? 0.65 : 1);
                     if (e.fireCd <= 0) {
                         e.fireCd = e.fireRate + Math.random() * 0.6;
@@ -781,7 +804,6 @@
                 }
             }
 
-            // Boulets tirés par les bateaux vers la citadelle
             for (let i = enemyShots.length - 1; i >= 0; i--) {
                 const es = enemyShots[i];
                 const dx = es.tx - es.x, dy = es.ty - es.y;
@@ -794,17 +816,11 @@
                     enemyShots.splice(i, 1);
                     refreshUI();
                     if (bastionState.hp <= 0) {
-                        waveActive = false;
-                        enemies = [];
-                        spawnQueue = [];
-                        shots = [];
-                        enemyShots = [];
-                        bastionState.hp = bastionState.maxHp;
-                        bastionState.currentWave = 1;
-                        saveLocal();
-                        syncToSupabase();
-                        refreshUI();
-                        showToast('Bastion submergé ! Ton île et ton or sont conservés.');
+                        if (!saveWaveUsedThisWave) {
+                            openSaveWaveModal();
+                            break;
+                        }
+                        resetAfterDefeat();
                         break;
                     }
                 } else {
@@ -813,7 +829,6 @@
                 }
             }
 
-            // Tours de défense
             bastionState.slots.forEach(slot => {
                 if (!slot.tower) return;
                 const def = TOWER_DEFS[slot.tower.type];
@@ -851,7 +866,6 @@
                 }
             });
 
-            // Projectiles des tours
             for (let i = shots.length - 1; i >= 0; i--) {
                 const s = shots[i];
                 if (s.target && enemies.includes(s.target)) { s.tx = s.target.x; s.ty = s.target.y; }
@@ -1163,7 +1177,6 @@
                 ctx.lineTo(e.r * 0.8, e.r * 1.6);
                 ctx.stroke();
             } else {
-                // Ondes circulaires au mouillage
                 const ringR = e.r * (1.05 + Math.sin(globalTime * 2.5 + e.wobble) * 0.1);
                 ctx.strokeStyle = 'rgba(224, 242, 254, 0.25)';
                 ctx.lineWidth = 1.5;
@@ -1228,7 +1241,6 @@
                 }
             });
 
-            // Boulets ennemis tirés depuis l'océan
             enemyShots.forEach(es => {
                 ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
                 ctx.beginPath(); ctx.arc(es.x, es.y, es.isBoss ? 10 : 7, 0, Math.PI * 2); ctx.fill();
@@ -1269,7 +1281,7 @@
         }
 
         canvas.addEventListener('pointerdown', (e) => {
-            if (mode !== 'playing') return;
+            if (mode !== 'playing' || saveWaveActive) return;
             const rect = canvas.getBoundingClientRect();
             const px = e.clientX - rect.left;
             const py = e.clientY - rect.top;
@@ -1312,8 +1324,100 @@
         document.getElementById('btnBackPortal').addEventListener('click', goBack);
         document.getElementById('btnDeniedReturn').addEventListener('click', goBack);
 
+        /* =========================================================
+           4. SAUVE TA VAGUE (AUTOMATISMES)
+           ========================================================= */
+        function resetAfterDefeat() {
+            saveWaveActive = false;
+            waveActive = false;
+            enemies = [];
+            spawnQueue = [];
+            shots = [];
+            enemyShots = [];
+            bastionState.hp = bastionState.maxHp;
+            bastionState.currentWave = 1;
+            saveLocal();
+            syncToSupabase();
+            refreshUI();
+            showToast('Bastion submergé ! Ton île et ton or sont conservés.');
+        }
+
+        function generateSaveQuestion() {
+            const type = Math.floor(Math.random() * 4);
+            if (type === 0) {
+                const a = 6 + Math.floor(Math.random() * 14);
+                const b = 3 + Math.floor(Math.random() * 7);
+                const c = 2 + Math.floor(Math.random() * 5);
+                return { q: `${a} + ${b} × ${c} = ?`, a: a + b * c };
+            }
+            if (type === 1) {
+                const pct = [10, 20, 25, 50][Math.floor(Math.random() * 4)];
+                const base = (2 + Math.floor(Math.random() * 9)) * 20;
+                return { q: `${pct}% de ${base} = ?`, a: (pct / 100) * base };
+            }
+            if (type === 2) {
+                const x = 2 + Math.floor(Math.random() * 10);
+                const k = 2 + Math.floor(Math.random() * 4);
+                const m = 1 + Math.floor(Math.random() * 9);
+                return { q: `Résoudre : ${k}x + ${m} = ${k * x + m}`, a: x };
+            }
+            const a = 12 + Math.floor(Math.random() * 25);
+            const b = 4 + Math.floor(Math.random() * 9);
+            return { q: `${a} × ${b} = ?`, a: a * b };
+        }
+
+        function openSaveWaveModal() {
+            saveWaveUsedThisWave = true;
+            saveWaveActive = true;
+            enemyShots = [];
+            const { q, a } = generateSaveQuestion();
+            currentSaveAnswer = a;
+            document.getElementById('saveWaveQuestion').textContent = q;
+            const input = document.getElementById('saveWaveInput');
+            input.value = '';
+            document.getElementById('saveWaveModal').classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeSaveWaveModal() {
+            document.getElementById('saveWaveModal').classList.add('hidden');
+            saveWaveActive = false;
+        }
+
+        document.getElementById('btnSaveWaveSubmit').addEventListener('click', () => {
+            const raw = document.getElementById('saveWaveInput').value.trim().replace(',', '.');
+            const val = parseFloat(raw);
+            if (!Number.isNaN(val) && Math.abs(val - currentSaveAnswer) < 1e-6) {
+                bastionState.hp = Math.min(bastionState.maxHp, 5);
+                const cx = viewW / 2, cy = viewH / 2;
+                enemies.forEach(e => {
+                    const dx = e.x - cx, dy = e.y - cy;
+                    const d = Math.hypot(dx, dy) || 1;
+                    e.x += (dx / d) * 45;
+                    e.y += (dy / d) * 45;
+                    e.fireCd = Math.max(e.fireCd, 1.5);
+                });
+                closeSaveWaveModal();
+                refreshUI();
+                showToast('Bien joué ! +5 PV, la vague continue !');
+            } else {
+                closeSaveWaveModal();
+                resetAfterDefeat();
+            }
+        });
+
+        document.getElementById('btnSaveWaveGiveUp').addEventListener('click', () => {
+            closeSaveWaveModal();
+            resetAfterDefeat();
+        });
+
+        document.getElementById('saveWaveInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('btnSaveWaveSubmit').click();
+        });
+
         verifyPortalAccess();
         requestAnimationFrame(loop);
     </script>
 </body>
 </html>
+
