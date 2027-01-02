@@ -78,7 +78,8 @@
         <div class="wood-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-amber-50 text-sm font-bold pointer-events-auto">
             <span class="text-yellow-300">🪙 <span id="hudGold">120</span></span>
             <span class="text-amber-200">🪵 <span id="hudWood">4</span></span>
-        </div>
+			<span class="text-sky-300">💨 <span id="hudEnergy">5</span>/8</span>
+		</div>
 
         <div class="flex items-center gap-2 pointer-events-auto">
             <button id="btnStartWave" class="btn-gold rounded-xl px-3.5 py-1.5 font-title font-bold text-xs sm:text-sm cursor-pointer">
@@ -509,6 +510,8 @@
             document.getElementById('hubBest').textContent = bastionState.bestWave || 0;
             document.getElementById('hudGold').textContent = sharedState.gold || 0;
             document.getElementById('hudWood').textContent = sharedState.wood || 0;
+			const hudEnergyEl = document.getElementById('hudEnergy');
+            if (hudEnergyEl) hudEnergyEl.textContent = sharedState.energy ?? 5;
             document.getElementById('hudHp').textContent = bastionState.hp;
             document.getElementById('hudMaxHp').textContent = bastionState.maxHp;
             document.getElementById('hudWave').textContent = bastionState.currentWave;
@@ -613,6 +616,13 @@
 
         function startWave() {
             if (waveActive) return;
+            if ((sharedState.energy || 0) <= 0) {
+                showToast("Plus de Vent ! Fais une série d'automatismes pour recharger.");
+                return;
+            }
+            sharedState.energy -= 1;
+            saveLocal();
+            syncToSupabase();
             waveActive = true;
             const w = bastionState.currentWave;
             spawnQueue = [];
