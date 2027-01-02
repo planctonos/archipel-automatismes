@@ -929,7 +929,7 @@
         function spawnCollectible() {
             const laneMargin = Math.min(viewW * 0.18, 130);
             const x = laneMargin + Math.random() * Math.max(100, viewW - laneMargin * 2);
-            const isWood = Math.random() < 0.25;
+            const isWood = Math.random() < 0.12;
             entities.push({
                 kind: 'collectible',
                 type: isWood ? 'wood' : 'coin',
@@ -1134,10 +1134,10 @@
                     const dist = Math.hypot(p.x - ent.x, p.y - ent.y);
                     if (dist < p.radius + ent.radius + 5) {
                         const isShip = ent.kind === 'enemyShip';
-                        const bonus = isShip ? 10 : 2;
+                        const bonus = isShip ? 5 : 1;
                         spawnParticles(ent.x, ent.y, '#fbbf24', isShip ? 22 : 14, 185);
                         spawnParticles(ent.x, ent.y, isShip ? '#991b1b' : '#e2e8f0', 12, 145);
-                        addFloatingText(ent.x, ent.y - 12, isShip ? 'COULÉ ! +10 PO' : 'BOOM ! +2 PO', '#fde047', isShip ? 18 : 16);
+                        addFloatingText(ent.x, ent.y - 12, isShip ? 'COULÉ ! +5 PO' : 'BOOM ! +1 PO', '#fde047', isShip ? 18 : 16);
                         entities.splice(j, 1);
                         projectiles.splice(i, 1);
                         gameData.runGold += bonus;
@@ -1209,9 +1209,9 @@
                 if (dist < ent.radius + 22) {
                     if (ent.kind === 'collectible') {
                         if (ent.type === 'coin') {
-                            gameData.runGold += 5;
+                            gameData.runGold += 2;
                             spawnParticles(ent.x, ent.y, '#fde047', 10, 120);
-                            addFloatingText(ent.x, ent.y - 10, '+5 PO', '#fde047');
+                            addFloatingText(ent.x, ent.y - 10, '+2 PO', '#fde047');
                         } else {
                             gameData.runWood += 1;
                             spawnParticles(ent.x, ent.y, '#d97706', 10, 110);
