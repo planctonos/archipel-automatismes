@@ -270,11 +270,11 @@
         let sharedState = { ...DEFAULT_SHARED };
         let bastionState = structuredClone(DEFAULT_BASTION);
 
-        const TOWER_DEFS = {
-            cannon: { name: 'Canons', icon: '💣', gold: 60, wood: 0, range: 240, damage: 22, rate: 1.0, color: '#475569' },
-            mortar: { name: 'Mortier', icon: '💥', gold: 100, wood: 2, range: 270, damage: 34, rate: 0.55, splash: 52, color: '#92400e' },
-            frost:  { name: 'Filets/Glace', icon: '❄️', gold: 80, wood: 1, range: 230, damage: 10, rate: 1.1, slow: 0.5, color: '#0284c7' },
-            solar:  { name: 'Phare Solaire', icon: '🔆', gold: 140, wood: 3, range: 310, damage: 52, rate: 0.75, color: '#d97706' }
+		const TOWER_DEFS = {
+            cannon: { name: 'Canons', icon: '💣', gold: 60, wood: 0, range: 240, damage: 22, rate: 1.0, color: '#475569', desc: 'Tir direct rapide et polyvalent' },
+            mortar: { name: 'Mortier', icon: '💥', gold: 100, wood: 2, range: 270, damage: 34, rate: 0.55, splash: 52, color: '#92400e', desc: 'Dégâts de zone (idéal en groupe)' },
+            frost:  { name: 'Filets/Glace', icon: '❄️', gold: 80, wood: 1, range: 230, damage: 10, rate: 1.1, slow: 0.5, color: '#0284c7', desc: 'Ralentit les navires et leurs tirs' },
+            solar:  { name: 'Phare Solaire', icon: '🔆', gold: 140, wood: 3, range: 310, damage: 52, rate: 0.75, color: '#d97706', desc: 'Longue portée, anti-frégates & boss' }
         };
 
         function loadLocal() {
@@ -554,9 +554,10 @@
                     const btn = document.createElement('button');
                     btn.className = 'btn-slate rounded-xl p-2 text-left text-xs cursor-pointer disabled:opacity-40';
                     btn.disabled = !canBuy;
-                    btn.innerHTML = `
+					btn.innerHTML = `
                         <div class="font-bold text-amber-200">${def.icon} ${def.name}</div>
-                        <div class="text-[11px] text-sky-200/80">🪙 ${def.gold} ${def.wood > 0 ? `• 🪵 ${def.wood}` : ''}</div>
+                        <div class="text-[10px] text-amber-50/80 leading-tight my-0.5">${def.desc}</div>
+                        <div class="text-[11px] font-bold text-sky-200/90">🪙 ${def.gold} ${def.wood > 0 ? `• 🪵 ${def.wood}` : ''} • ⚔️ ${def.damage}</div>
                     `;
                     btn.onclick = () => {
                         if ((sharedState.gold || 0) < def.gold || (sharedState.wood || 0) < def.wood) return;
