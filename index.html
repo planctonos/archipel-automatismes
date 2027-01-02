@@ -231,112 +231,7 @@
 
   <!-- Passerelle Jeux de l'Archipel (module ES avec supabase_config.js) -->
   <script type="module">
-    import { SUPABASE_URL, SUPABASE_ANON_KEY } from './js/storage/supabase_config.js';
-
-    const getStudentCode = (studentCode) => (
-      studentCode ||
-      localStorage.getItem('portail_maths_student_code') ||
-      localStorage.getItem('code_eleve') ||
-      ''
-    ).trim().toUpperCase();
-
-    function getArchipelSaveKey(studentCode) {
-      const code = getStudentCode(studentCode);
-      return code ? `cap_archipel_save_v2_${code}` : 'cap_archipel_save_v2';
-    }
-
-    function getArchipelSave(studentCode) {
-      const key = getArchipelSaveKey(studentCode);
-      try {
-        const raw = localStorage.getItem(key) || localStorage.getItem('cap_archipel_save_v2');
-        if (raw) return JSON.parse(raw);
-      } catch {}
-      return {
-        gold: 120,
-        wood: 0,
-        energy: 5,
-        bestDistance: 0,
-        upgrades: { hull: 0, sails: 0, magnet: 0, cannon: 0 },
-        cosmetics: [],
-        equippedSail: 'classic',
-        hasFlag: false
-      };
-    }
-
-    window.updatePortalWindBadge = function (studentCode) {
-      const el = document.getElementById('portalWindCount');
-      if (!el) return;
-      el.textContent = getArchipelSave(studentCode).energy ?? 5;
-    };
-
-    window.creditCapArchipel = async function ({
-      studentCode,
-      score = 0,
-      total = 1,
-      mode = 'libre',
-      levelUp = false
-    }) {
-      const code = getStudentCode(studentCode);
-      if (!code) return { goldGain: 0, energyGain: 0 };
-
-      const ratio = total > 0 ? score / total : 0;
-      let goldGain = mode === 'maitrise' ? score * 2 : (mode === 'revision' ? score * 8 : score * 5);
-      let energyGain = 0;
-
-      if (mode === 'diagnostique') {
-        goldGain += 50;
-        energyGain += 1;
-      } else if (mode === 'echauffement') {
-        goldGain += 30;
-        energyGain += 1;
-      } else if (total > 1 && ((total === 5 && score === 5) || (mode === 'chrono' && ratio >= 0.8))) {
-        goldGain += 25;
-        energyGain += 1;
-      } else if (total > 1 && ratio >= 0.7) {
-        goldGain += 10;
-      }
-
-      if (levelUp) {
-        goldGain += 40;
-        energyGain += 1;
-      }
-
-      const key = getArchipelSaveKey(code);
-      const save = getArchipelSave(code);
-      const MAX_ENERGY = 8;
-      save.gold = (save.gold || 0) + goldGain;
-      save.energy = Math.min(MAX_ENERGY, (save.energy || 0) + energyGain);
-      try { localStorage.setItem(key, JSON.stringify(save)); } catch {}
-      window.updatePortalWindBadge(code);
-
-      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-        const headers = {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_ANON_KEY
-        };
-        if (SUPABASE_ANON_KEY.startsWith('eyJ')) {
-          headers['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
-        }
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/upsert_jeu_archipel`, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              p_code_eleve: code,
-              p_best_distance: save.bestDistance || 0,
-              p_save: save
-            })
-          });
-          if (!res.ok) {
-            console.error('[creditCapArchipel] Erreur Supabase:', res.status, await res.text());
-          }
-        } catch (err) {
-          console.error('[creditCapArchipel] Erreur réseau:', err);
-        }
-      }
-
-      return { goldGain, energyGain, totalGold: save.gold, totalEnergy: save.energy };
-    };
+    import { getStudentCode, updatePortalWindBadge } from './js/storage/archipel_bridge.js';
 
     const gamesModal = document.getElementById('gamesMenuModal');
 
@@ -360,7 +255,7 @@
       window.location.href = `./games/bastion_archipel.html?code=${encodeURIComponent(getStudentCode())}`;
     });
 
-    window.updatePortalWindBadge();
+    updatePortalWindBadge();
   </script>
 
   <!-- Script principal -->
