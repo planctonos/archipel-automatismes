@@ -157,7 +157,8 @@
                 </div>
             </div>
 
-            <div id="hubRank" class="hidden text-xs text-teal-300 font-bold mb-2"></div>
+            <div id="hubRank" class="hidden text-xs text-teal-300 font-bold mb-1"></div>
+            <div id="hubSkills" class="hidden text-xs text-amber-200 font-bold mb-2"></div>
             <div id="hubMilestones" class="flex justify-center gap-1.5 mb-4 text-[11px] font-bold"></div>
 
             <div class="flex flex-col gap-3">
@@ -330,11 +331,13 @@
         let sharedState = { ...DEFAULT_SHARED };
         let bastionState = structuredClone(DEFAULT_BASTION);
 
+        let playerProgress = { mastered_skills: 0, islands_started: 0 };
+
         const TOWER_DEFS = {
-            cannon: { name: 'Canons', icon: '💣', gold: 60, wood: 0, range: 240, damage: 22, rate: 1.0, color: '#475569', desc: 'Tir direct rapide et polyvalent' },
-            mortar: { name: 'Mortier', icon: '💥', gold: 100, wood: 2, range: 270, damage: 34, rate: 0.55, splash: 52, color: '#92400e', desc: 'Dégâts de zone (idéal en groupe)' },
-            frost:  { name: 'Filets/Glace', icon: '❄️', gold: 80, wood: 1, range: 230, damage: 10, rate: 1.1, slow: 0.5, color: '#0284c7', desc: 'Ralentit les navires et leurs tirs' },
-            solar:  { name: 'Phare Solaire', icon: '🔆', gold: 140, wood: 3, range: 310, damage: 52, rate: 0.75, color: '#d97706', desc: 'Longue portée, anti-frégates & boss' }
+            cannon: { name: 'Canons', icon: '💣', gold: 60, wood: 0, range: 240, damage: 22, rate: 1.0, color: '#475569', reqSkills: 0, desc: 'Tir direct rapide et polyvalent' },
+            mortar: { name: 'Mortier', icon: '💥', gold: 100, wood: 2, range: 270, damage: 34, rate: 0.55, splash: 52, color: '#92400e', reqSkills: 5, desc: 'Dégâts de zone (idéal en groupe)' },
+            frost:  { name: 'Filets/Glace', icon: '❄️', gold: 80, wood: 1, range: 230, damage: 10, rate: 1.1, slow: 0.5, color: '#0284c7', reqSkills: 0, desc: 'Ralentit les navires et leurs tirs' },
+            solar:  { name: 'Phare Solaire', icon: '🔆', gold: 140, wood: 3, range: 310, damage: 52, rate: 0.75, color: '#d97706', reqSkills: 30, desc: 'Longue portée, anti-frégates & boss' }
         };
 
         function loadLocal() {
@@ -411,6 +414,10 @@
                 }
                 if ((remote.bastion_best_wave || 0) > (bastionState.bestWave || 0)) {
                     bastionState.bestWave = remote.bastion_best_wave;
+                }
+                const prog = await callRpc('get_progression_eleve', { p_code_eleve: PLAYER_CODE });
+                if (prog && typeof prog.mastered_skills === 'number') {
+                    playerProgress = prog;
                 }
                 saveLocal();
                 grantAccess();
@@ -644,6 +651,11 @@
                 return `<span class="px-2 py-0.5 rounded-full border ${done ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900/50 border-slate-600 text-slate-400'}">${done ? '⭐' : '🔒'} ${m.label}</span>`;
             }).join('');
 
+            const skillsEl = document.getElementById('hubSkills');
+            if (skillsEl) {
+                skillsEl.textContent = `🎓 Compétences maîtrisées : ${playerProgress.mastered_skills}`;
+                skillsEl.classList.remove('hidden');
+            }
             if (PLAYER_CODE) {
                 document.getElementById('playerCodeLabel').textContent = PLAYER_CODE;
                 document.getElementById('playerBadge').classList.remove('hidden');
@@ -694,14 +706,18 @@
             const maxLvl = lvl >= 3;
             const upgGold = lvl === 1 ? 120 : 220;
             const upgWood = lvl === 1 ? 2 : 4;
+            const reqCitadelSkills = lvl === 1 ? 15 : 50;
+            const citadelUnlocked = maxLvl || playerProgress.mastered_skills >= reqCitadelSkills;
             const upgBtn = document.createElement('button');
             upgBtn.className = 'btn-gold rounded-xl p-2 text-xs font-bold cursor-pointer disabled:opacity-40';
-            upgBtn.disabled = maxLvl || (sharedState.gold || 0) < upgGold || (sharedState.wood || 0) < upgWood;
+            upgBtn.disabled = maxLvl || !citadelUnlocked || (sharedState.gold || 0) < upgGold || (sharedState.wood || 0) < upgWood;
             upgBtn.innerHTML = maxLvl
                 ? `<div>✨ Remparts MAX</div><div class="text-[10px]">Forteresse Dorée</div>`
-                : `<div>⬆️ Remparts (+5 PV max)</div><div class="text-[11px]">🪙 ${upgGold} • 🪵 ${upgWood}</div>`;
+                : (!citadelUnlocked
+                    ? `<div>🔒 Remparts Niv.${lvl + 1}</div><div class="text-[10px]">${reqCitadelSkills} comp. maîtrisées</div>`
+                    : `<div>⬆️ Remparts (+5 PV max)</div><div class="text-[11px]">🪙 ${upgGold} • 🪵 ${upgWood}</div>`);
             upgBtn.onclick = () => {
-                if (maxLvl || (sharedState.gold || 0) < upgGold || (sharedState.wood || 0) < upgWood) return;
+                if (maxLvl || !citadelUnlocked || (sharedState.gold || 0) < upgGold || (sharedState.wood || 0) < upgWood) return;
                 sharedState.gold -= upgGold;
                 sharedState.wood -= upgWood;
                 bastionState.citadelLevel = lvl + 1;
@@ -713,14 +729,18 @@
             opts.appendChild(upgBtn);
 
             // 3. Tourelle centrale intégrée
+            const turretReq = 15;
+            const turretUnlocked = bastionState.citadelTurret || playerProgress.mastered_skills >= turretReq;
             const turretBtn = document.createElement('button');
             turretBtn.className = 'btn-slate col-span-2 rounded-xl p-2 text-xs font-bold cursor-pointer disabled:opacity-40';
-            turretBtn.disabled = bastionState.citadelTurret || (sharedState.gold || 0) < 160 || (sharedState.wood || 0) < 3;
+            turretBtn.disabled = bastionState.citadelTurret || !turretUnlocked || (sharedState.gold || 0) < 160 || (sharedState.wood || 0) < 3;
             turretBtn.innerHTML = bastionState.citadelTurret
                 ? `<div>✅ Tourelle du Donjon active</div><div class="text-[10px] text-amber-200/80">Défend le cœur de l'île</div>`
-                : `<div>🎯 Tourelle du Donjon</div><div class="text-[11px] text-sky-200/90">🪙 160 • 🪵 3 — Canon automatique central</div>`;
+                : (!turretUnlocked
+                    ? `<div>🔒 Tourelle du Donjon</div><div class="text-[11px] text-amber-300/90">${turretReq} compétences maîtrisées requises</div>`
+                    : `<div>🎯 Tourelle du Donjon</div><div class="text-[11px] text-sky-200/90">🪙 160 • 🪵 3 — Canon automatique central</div>`);
             turretBtn.onclick = () => {
-                if (bastionState.citadelTurret || (sharedState.gold || 0) < 160 || (sharedState.wood || 0) < 3) return;
+                if (bastionState.citadelTurret || !turretUnlocked || (sharedState.gold || 0) < 160 || (sharedState.wood || 0) < 3) return;
                 sharedState.gold -= 160;
                 sharedState.wood -= 3;
                 bastionState.citadelTurret = true;
@@ -756,17 +776,21 @@
             } else if (!slot.tower) {
                 title.textContent = 'Construire une défense';
                 Object.entries(TOWER_DEFS).forEach(([key, def]) => {
-                    const canBuy = (sharedState.gold || 0) >= def.gold && (sharedState.wood || 0) >= def.wood;
+                    const unlocked = playerProgress.mastered_skills >= (def.reqSkills || 0);
+                    const canBuy = unlocked && (sharedState.gold || 0) >= def.gold && (sharedState.wood || 0) >= def.wood;
                     const btn = document.createElement('button');
                     btn.className = 'btn-slate rounded-xl p-2 text-left text-xs cursor-pointer disabled:opacity-40';
                     btn.disabled = !canBuy;
-                    btn.innerHTML = `
+                    btn.innerHTML = unlocked ? `
                         <div class="font-bold text-amber-200">${def.icon} ${def.name}</div>
                         <div class="text-[10px] text-amber-50/80 leading-tight my-0.5">${def.desc}</div>
                         <div class="text-[11px] font-bold text-sky-200/90">🪙 ${def.gold} ${def.wood > 0 ? `• 🪵 ${def.wood}` : ''} • ⚔️ ${def.damage}</div>
+                    ` : `
+                        <div class="font-bold text-slate-300">🔒 ${def.name}</div>
+                        <div class="text-[10px] text-amber-300/90 leading-tight mt-1">${def.reqSkills} comp. maîtrisées requises (${playerProgress.mastered_skills}/${def.reqSkills})</div>
                     `;
                     btn.onclick = () => {
-                        if ((sharedState.gold || 0) < def.gold || (sharedState.wood || 0) < def.wood) return;
+                        if (!unlocked || (sharedState.gold || 0) < def.gold || (sharedState.wood || 0) < def.wood) return;
                         sharedState.gold -= def.gold;
                         sharedState.wood -= def.wood;
                         slot.tower = { type: key, level: 1, cd: 0, angle: 0, recoil: 0, targetMode: 'nearest' };
