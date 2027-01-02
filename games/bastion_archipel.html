@@ -61,6 +61,7 @@
             color: #f1f5f9;
             box-shadow: 0 4px 0 #0f172a;
         }
+        .btn-slate:disabled { opacity: 0.45; cursor: not-allowed; }
     </style>
 </head>
 <body class="relative w-full h-full">
@@ -73,6 +74,7 @@
             <span class="font-extrabold text-rose-400">🏰 <span id="hudHp">15</span>/<span id="hudMaxHp">15</span></span>
             <div class="h-4 w-px bg-amber-400/30"></div>
             <span class="font-extrabold text-sky-300">🌊 Vague <span id="hudWave">1</span></span>
+            <span id="hudWeather" class="hidden text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800/80 border border-sky-400/40 text-sky-200"></span>
         </div>
 
         <div class="wood-panel rounded-2xl px-3 py-1.5 flex items-center gap-3 text-amber-50 text-sm font-bold pointer-events-auto">
@@ -94,7 +96,25 @@
         </div>
     </div>
 
-    <!-- Panneau contextuel de construction / amélioration (bas d'écran) -->
+    <!-- Barre de compétences actives (gauche/bas pendant le combat) -->
+    <div id="skillsBar" class="hidden fixed left-3 bottom-3 flex flex-col gap-2 z-20 pointer-events-auto">
+        <button id="btnSkillBarrage" class="wood-panel rounded-2xl px-3 py-2 text-left text-amber-50 hover:border-amber-300 disabled:opacity-50 cursor-pointer flex items-center gap-2">
+            <span class="text-xl">🔥</span>
+            <div class="leading-tight">
+                <div class="font-title font-bold text-xs text-amber-300">Salve d'artillerie</div>
+                <div id="cdBarrage" class="text-[10px] text-sky-200/80">Prêt</div>
+            </div>
+        </button>
+        <button id="btnSkillStorm" class="wood-panel rounded-2xl px-3 py-2 text-left text-amber-50 hover:border-sky-300 disabled:opacity-50 cursor-pointer flex items-center gap-2">
+            <span class="text-xl">❄️</span>
+            <div class="leading-tight">
+                <div class="font-title font-bold text-xs text-sky-300">Tempête de glace</div>
+                <div id="cdStorm" class="text-[10px] text-sky-200/80">Prêt</div>
+            </div>
+        </button>
+    </div>
+
+    <!-- Panneau contextuel de construction / amélioration / citadelle (bas d'écran) -->
     <div id="buildPanel" class="hidden fixed inset-x-0 bottom-3 flex justify-center px-3 z-20 pointer-events-none">
         <div class="wood-panel rounded-2xl p-3 max-w-2xl w-full text-amber-50 pointer-events-auto">
             <div class="flex items-center justify-between mb-2">
@@ -115,7 +135,7 @@
                 Bastion de l'Archipel
             </h1>
             <p class="text-sky-100/90 text-sm mb-4">
-                Développe ton île, construis des tours et coule les flottes pirates avant qu'elles ne bombardent ton fortin !
+                Développe ton île, améliore ta citadelle et coule les flottes pirates !
             </p>
 
             <div id="playerBadge" class="hidden mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-200 text-xs font-bold">
@@ -137,7 +157,8 @@
                 </div>
             </div>
 
-            <div id="hubRank" class="hidden text-xs text-teal-300 font-bold mb-4"></div>
+            <div id="hubRank" class="hidden text-xs text-teal-300 font-bold mb-2"></div>
+            <div id="hubMilestones" class="flex justify-center gap-1.5 mb-4 text-[11px] font-bold"></div>
 
             <div class="flex flex-col gap-3">
                 <button id="btnPlay" class="btn-gold rounded-2xl py-3.5 px-6 font-title text-xl font-bold cursor-pointer">
@@ -268,7 +289,7 @@
         }
 
         /* =========================================================
-           1. ÉTAT & ÉCONOMIE
+           1. ÉTAT, ÉCONOMIE & PALIERS
            ========================================================= */
         const SHARED_KEY = PLAYER_CODE ? `cap_archipel_save_v2_${PLAYER_CODE}` : 'cap_archipel_save_v2';
         const BASTION_KEY = PLAYER_CODE ? `bastion_archipel_save_v1_${PLAYER_CODE}` : 'bastion_archipel_save_v1';
@@ -279,6 +300,9 @@
             currentWave: 1,
             hp: 15,
             maxHp: 15,
+            citadelLevel: 1,       // 1: Bois, 2: Pierre, 3: Forteresse dorée
+            citadelTurret: false,  // Tourelle centrale intégrée
+            milestonesClaimed: [], // [5, 10, 15, 20]
             slots: [
                 { id: 0, nx: 0.42, ny: 0.44, unlocked: true, tower: null },
                 { id: 1, nx: 0.58, ny: 0.44, unlocked: true, tower: null },
@@ -288,6 +312,20 @@
                 { id: 5, nx: 0.50, ny: 0.67, unlocked: false, unlockCost: 80, tower: null }
             ]
         };
+
+        const MILESTONES = [
+            { wave: 5,  gold: 40,  wood: 2, flag: '#22c55e', label: 'V5' },
+            { wave: 10, gold: 80,  wood: 3, flag: '#3b82f6', label: 'V10' },
+            { wave: 15, gold: 120, wood: 4, flag: '#a855f7', label: 'V15' },
+            { wave: 20, gold: 180, wood: 6, flag: '#facc15', label: 'V20' }
+        ];
+
+        const TARGET_LABELS = {
+            nearest: '🎯 Plus proche',
+            weakest: '💢 Plus faible',
+            strongest: '🛡️ Plus solide'
+        };
+        const TARGET_CYCLE = ['nearest', 'weakest', 'strongest'];
 
         let sharedState = { ...DEFAULT_SHARED };
         let bastionState = structuredClone(DEFAULT_BASTION);
@@ -307,6 +345,7 @@
                 if (rawB) {
                     const parsed = JSON.parse(rawB);
                     bastionState = { ...structuredClone(DEFAULT_BASTION), ...parsed };
+                    if (!Array.isArray(bastionState.milestonesClaimed)) bastionState.milestonesClaimed = [];
                 }
             } catch {}
         }
@@ -368,6 +407,7 @@
                 }
                 if (remote.bastion_save && Object.keys(remote.bastion_save).length > 0) {
                     bastionState = { ...structuredClone(DEFAULT_BASTION), ...remote.bastion_save };
+                    if (!Array.isArray(bastionState.milestonesClaimed)) bastionState.milestonesClaimed = [];
                 }
                 if ((remote.bastion_best_wave || 0) > (bastionState.bestWave || 0)) {
                     bastionState.bestWave = remote.bastion_best_wave;
@@ -426,8 +466,31 @@
             }
         }
 
+        function checkMilestones() {
+            const unlocked = [];
+            MILESTONES.forEach(m => {
+                if (bastionState.bestWave >= m.wave && !bastionState.milestonesClaimed.includes(m.wave)) {
+                    bastionState.milestonesClaimed.push(m.wave);
+                    sharedState.gold = (sharedState.gold || 0) + m.gold;
+                    sharedState.wood = (sharedState.wood || 0) + m.wood;
+                    unlocked.push(`${m.label} (+${m.gold} PO, +${m.wood}🪵)`);
+                }
+            });
+            if (unlocked.length > 0) {
+                showToast(`🎉 Palier débloqué : ${unlocked.join(' • ')}`);
+            }
+        }
+
+        function getBannerColor() {
+            let color = '#dc2626';
+            MILESTONES.forEach(m => {
+                if (bastionState.bestWave >= m.wave) color = m.flag;
+            });
+            return color;
+        }
+
         /* =========================================================
-           2. CANVAS & ENVIRONNEMENT GRAPHIQUE
+           2. CANVAS & ENVIRONNEMENT GRAPHIQUE ÉVOLUTIF
            ========================================================= */
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -438,11 +501,20 @@
         let cloudShadows = [];
         let islandShape = [];
         let palmDecor = [];
+        let rockDecor = [];
+
+        // Agrandissement visuel progressif de l'île selon la progression
+        function getIslandScaleFactor() {
+            const lvlBonus = ((bastionState.citadelLevel || 1) - 1) * 0.08;
+            const waveBonus = Math.min(0.14, Math.floor((bastionState.bestWave || 0) / 5) * 0.035);
+            return 1 + lvlBonus + waveBonus;
+        }
 
         function getIslandRadii() {
+            const s = getIslandScaleFactor();
             return {
-                rx: Math.min(viewW * 0.24, 215),
-                ry: Math.min(viewH * 0.24, 180)
+                rx: Math.min(viewW * 0.25 * s, 265),
+                ry: Math.min(viewH * 0.25 * s, 220)
             };
         }
 
@@ -483,6 +555,12 @@
                 { a: 3.0, d: 0.76, s: 9, p: 5.0 },
                 { a: -0.1, d: 0.77, s: 9, p: 0.9 }
             ];
+            rockDecor = [
+                { a: 1.15, d: 1.07, s: 8 },
+                { a: -1.35, d: 1.09, s: 7 },
+                { a: 2.75, d: 1.08, s: 9 },
+                { a: -2.85, d: 1.06, s: 6 }
+            ];
         }
 
         function resize() {
@@ -501,9 +579,16 @@
 
         let mode = 'hub';
         let waveActive = false;
+        let currentWeather = 'clear'; // 'clear' | 'fog' | 'wind'
         let saveWaveUsedThisWave = false;
         let saveWaveActive = false;
         let currentSaveAnswer = null;
+        let citadelTurretCd = 0;
+
+        // Compétences actives (cooldowns en secondes)
+        let cdBarrage = 0;
+        let cdStorm = 0;
+
         let spawnQueue = [];
         let spawnTimer = 0;
         let enemies = [];
@@ -511,7 +596,7 @@
         let enemyShots = [];
         let particles = [];
         let floatingTexts = [];
-        let selectedSlotId = null;
+        let selectedSlotId = null; // id de slot ou 'citadel'
         let globalTime = 0;
         let screenShake = 0;
         let lastTime = performance.now();
@@ -522,7 +607,7 @@
             el.textContent = msg;
             el.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
         }
 
         function addFloatingText(x, y, text, color = '#fde047', size = 14) {
@@ -542,10 +627,109 @@
             document.getElementById('hudWave').textContent = bastionState.currentWave;
             document.getElementById('btnStartWave').disabled = waveActive;
             document.getElementById('btnStartWave').textContent = waveActive ? '⏳ Vague en cours…' : `⚔️ Lancer Vague ${bastionState.currentWave}`;
+
+            // Météo
+            const wEl = document.getElementById('hudWeather');
+            if (waveActive && currentWeather !== 'clear') {
+                wEl.classList.remove('hidden');
+                wEl.textContent = currentWeather === 'fog' ? '🌫️ Brouillard' : '🌬️ Vent portant';
+            } else {
+                wEl.classList.add('hidden');
+            }
+
+            // Badges de paliers dans le hub
+            const msEl = document.getElementById('hubMilestones');
+            msEl.innerHTML = MILESTONES.map(m => {
+                const done = bastionState.bestWave >= m.wave;
+                return `<span class="px-2 py-0.5 rounded-full border ${done ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900/50 border-slate-600 text-slate-400'}">${done ? '⭐' : '🔒'} ${m.label}</span>`;
+            }).join('');
+
             if (PLAYER_CODE) {
                 document.getElementById('playerCodeLabel').textContent = PLAYER_CODE;
                 document.getElementById('playerBadge').classList.remove('hidden');
             }
+        }
+
+        function refreshSkillsUI() {
+            const bBtn = document.getElementById('btnSkillBarrage');
+            const sBtn = document.getElementById('btnSkillStorm');
+            const bTxt = document.getElementById('cdBarrage');
+            const sTxt = document.getElementById('cdStorm');
+            if (!bBtn || !sBtn) return;
+
+            bBtn.disabled = !waveActive || cdBarrage > 0 || enemies.length === 0;
+            sBtn.disabled = !waveActive || cdStorm > 0 || enemies.length === 0;
+            bTxt.textContent = cdBarrage > 0 ? `Recharge ${Math.ceil(cdBarrage)}s` : (waveActive ? 'Prêt (dégâts zone)' : 'En combat');
+            sTxt.textContent = cdStorm > 0 ? `Recharge ${Math.ceil(cdStorm)}s` : (waveActive ? 'Prêt (gèle 5s)' : 'En combat');
+        }
+
+        function openCitadelPanel() {
+            selectedSlotId = 'citadel';
+            const panel = document.getElementById('buildPanel');
+            const title = document.getElementById('buildPanelTitle');
+            const opts = document.getElementById('buildOptions');
+            opts.innerHTML = '';
+
+            const lvl = bastionState.citadelLevel || 1;
+            const lvlName = lvl === 1 ? 'Fortin en Bois' : (lvl === 2 ? 'Donjon de Pierre' : 'Forteresse Dorée');
+            title.textContent = `🏰 ${lvlName} — Niv. ${lvl}/3 (${bastionState.hp}/${bastionState.maxHp} PV)`;
+
+            // 1. Réparation
+            const needRepair = bastionState.hp < bastionState.maxHp;
+            const repairCost = 30;
+            const repairBtn = document.createElement('button');
+            repairBtn.className = 'btn-teal rounded-xl p-2 text-xs font-bold cursor-pointer disabled:opacity-40';
+            repairBtn.disabled = !needRepair || (sharedState.gold || 0) < repairCost;
+            repairBtn.innerHTML = `<div>🔧 Réparer (+5 PV)</div><div class="text-[11px] opacity-90">🪙 ${repairCost}</div>`;
+            repairBtn.onclick = () => {
+                if (!needRepair || (sharedState.gold || 0) < repairCost) return;
+                sharedState.gold -= repairCost;
+                bastionState.hp = Math.min(bastionState.maxHp, bastionState.hp + 5);
+                saveLocal(); syncToSupabase(); refreshUI(); openCitadelPanel();
+                showToast('Citadelle réparée (+5 PV) !');
+            };
+            opts.appendChild(repairBtn);
+
+            // 2. Amélioration remparts & apparence de la citadelle
+            const maxLvl = lvl >= 3;
+            const upgGold = lvl === 1 ? 120 : 220;
+            const upgWood = lvl === 1 ? 2 : 4;
+            const upgBtn = document.createElement('button');
+            upgBtn.className = 'btn-gold rounded-xl p-2 text-xs font-bold cursor-pointer disabled:opacity-40';
+            upgBtn.disabled = maxLvl || (sharedState.gold || 0) < upgGold || (sharedState.wood || 0) < upgWood;
+            upgBtn.innerHTML = maxLvl
+                ? `<div>✨ Remparts MAX</div><div class="text-[10px]">Forteresse Dorée</div>`
+                : `<div>⬆️ Remparts (+5 PV max)</div><div class="text-[11px]">🪙 ${upgGold} • 🪵 ${upgWood}</div>`;
+            upgBtn.onclick = () => {
+                if (maxLvl || (sharedState.gold || 0) < upgGold || (sharedState.wood || 0) < upgWood) return;
+                sharedState.gold -= upgGold;
+                sharedState.wood -= upgWood;
+                bastionState.citadelLevel = lvl + 1;
+                bastionState.maxHp += 5;
+                bastionState.hp += 5;
+                saveLocal(); syncToSupabase(); refreshUI(); openCitadelPanel();
+                showToast(`Citadelle améliorée ! L'île s'agrandit !`);
+            };
+            opts.appendChild(upgBtn);
+
+            // 3. Tourelle centrale intégrée
+            const turretBtn = document.createElement('button');
+            turretBtn.className = 'btn-slate col-span-2 rounded-xl p-2 text-xs font-bold cursor-pointer disabled:opacity-40';
+            turretBtn.disabled = bastionState.citadelTurret || (sharedState.gold || 0) < 160 || (sharedState.wood || 0) < 3;
+            turretBtn.innerHTML = bastionState.citadelTurret
+                ? `<div>✅ Tourelle du Donjon active</div><div class="text-[10px] text-amber-200/80">Défend le cœur de l'île</div>`
+                : `<div>🎯 Tourelle du Donjon</div><div class="text-[11px] text-sky-200/90">🪙 160 • 🪵 3 — Canon automatique central</div>`;
+            turretBtn.onclick = () => {
+                if (bastionState.citadelTurret || (sharedState.gold || 0) < 160 || (sharedState.wood || 0) < 3) return;
+                sharedState.gold -= 160;
+                sharedState.wood -= 3;
+                bastionState.citadelTurret = true;
+                saveLocal(); syncToSupabase(); refreshUI(); openCitadelPanel();
+                showToast('Tourelle du Donjon installée !');
+            };
+            opts.appendChild(turretBtn);
+
+            panel.classList.remove('hidden');
         }
 
         function openBuildPanel(slot) {
@@ -565,10 +749,7 @@
                     if ((sharedState.gold || 0) < slot.unlockCost) return;
                     sharedState.gold -= slot.unlockCost;
                     slot.unlocked = true;
-                    saveLocal();
-                    syncToSupabase();
-                    refreshUI();
-                    openBuildPanel(slot);
+                    saveLocal(); syncToSupabase(); refreshUI(); openBuildPanel(slot);
                     showToast('Nouvel emplacement débloqué !');
                 };
                 opts.appendChild(btn);
@@ -588,11 +769,8 @@
                         if ((sharedState.gold || 0) < def.gold || (sharedState.wood || 0) < def.wood) return;
                         sharedState.gold -= def.gold;
                         sharedState.wood -= def.wood;
-                        slot.tower = { type: key, level: 1, cd: 0, angle: 0, recoil: 0 };
-                        saveLocal();
-                        syncToSupabase();
-                        refreshUI();
-                        openBuildPanel(slot);
+                        slot.tower = { type: key, level: 1, cd: 0, angle: 0, recoil: 0, targetMode: 'nearest' };
+                        saveLocal(); syncToSupabase(); refreshUI(); openBuildPanel(slot);
                         showToast(`${def.icon} ${def.name} construit !`);
                     };
                     opts.appendChild(btn);
@@ -602,6 +780,7 @@
                 const upgCost = Math.round(def.gold * 1.3 * slot.tower.level);
                 const upgWood = slot.tower.level;
                 const maxLvl = slot.tower.level >= 3;
+                const curMode = slot.tower.targetMode || 'nearest';
                 title.textContent = `${def.icon} ${def.name} — Niv. ${slot.tower.level}/3`;
 
                 const upgBtn = document.createElement('button');
@@ -613,28 +792,33 @@
                     sharedState.gold -= upgCost;
                     sharedState.wood -= upgWood;
                     slot.tower.level += 1;
-                    saveLocal();
-                    syncToSupabase();
-                    refreshUI();
-                    openBuildPanel(slot);
+                    saveLocal(); syncToSupabase(); refreshUI(); openBuildPanel(slot);
                     showToast(`${def.name} niveau ${slot.tower.level} !`);
+                };
+
+                const targetBtn = document.createElement('button');
+                targetBtn.className = 'btn-teal rounded-xl py-2 font-title font-bold text-[11px] cursor-pointer';
+                targetBtn.textContent = TARGET_LABELS[curMode];
+                targetBtn.onclick = () => {
+                    const idx = TARGET_CYCLE.indexOf(curMode);
+                    slot.tower.targetMode = TARGET_CYCLE[(idx + 1) % TARGET_CYCLE.length];
+                    saveLocal(); syncToSupabase(); openBuildPanel(slot);
                 };
 
                 const sellValue = Math.round(def.gold * 0.5 * slot.tower.level);
                 const sellBtn = document.createElement('button');
-                sellBtn.className = 'btn-slate col-span-2 rounded-xl py-2 font-title font-bold text-xs cursor-pointer';
-                sellBtn.textContent = `💰 Revendre (+${sellValue} 🪙)`;
+                sellBtn.className = 'btn-slate rounded-xl py-2 font-title font-bold text-xs cursor-pointer';
+                sellBtn.textContent = `💰 +${sellValue} 🪙`;
                 sellBtn.onclick = () => {
                     sharedState.gold = (sharedState.gold || 0) + sellValue;
                     slot.tower = null;
-                    saveLocal();
-                    syncToSupabase();
-                    refreshUI();
+                    saveLocal(); syncToSupabase(); refreshUI();
                     panel.classList.add('hidden');
                     selectedSlotId = null;
                 };
 
                 opts.appendChild(upgBtn);
+                opts.appendChild(targetBtn);
                 opts.appendChild(sellBtn);
             }
             panel.classList.remove('hidden');
@@ -651,7 +835,18 @@
             syncToSupabase();
             waveActive = true;
             saveWaveUsedThisWave = false;
+
             const w = bastionState.currentWave;
+            // Météo occasionnelle à partir de la vague 3
+            if (w >= 3 && w % 5 !== 0) {
+                const mr = Math.random();
+                currentWeather = mr < 0.25 ? 'fog' : (mr < 0.5 ? 'wind' : 'clear');
+            } else {
+                currentWeather = 'clear';
+            }
+            if (currentWeather === 'fog') showToast('🌫️ Brouillard ! Portée des tours réduite.');
+            else if (currentWeather === 'wind') showToast('🌬️ Vent portant ! Les navires sont plus rapides.');
+
             spawnQueue = [];
             const count = 5 + w * 2;
             for (let i = 0; i < count; i++) {
@@ -663,6 +858,7 @@
             }
             spawnTimer = 0.2;
             refreshUI();
+            refreshSkillsUI();
         }
 
         function spawnEnemy(kind) {
@@ -671,11 +867,12 @@
             const dist = Math.max(viewW, viewH) * 0.58;
             const cx = viewW / 2, cy = viewH / 2;
             const scale = 1 + (w - 1) * 0.22;
+            const windMult = currentWeather === 'wind' ? 1.3 : 1;
             const stats = {
-                boat:    { hp: 40 * scale, speed: 58, reward: 3, wood: 0, dmg: 1, r: 12, fireRate: 2.8 },
-                brig:    { hp: 75 * scale, speed: 42, reward: 5, wood: 0.15, dmg: 1, r: 16, fireRate: 2.4 },
-                frigate: { hp: 145 * scale, speed: 30, reward: 9, wood: 0.3, dmg: 2, r: 20, fireRate: 2.0 },
-                boss:    { hp: 420 * scale, speed: 24, reward: 28, wood: 1, dmg: 4, r: 28, fireRate: 1.6 }
+                boat:    { hp: 40 * scale, speed: 58 * windMult, reward: 3, wood: 0, dmg: 1, r: 12, fireRate: 2.8 },
+                brig:    { hp: 75 * scale, speed: 42 * windMult, reward: 5, wood: 0.15, dmg: 1, r: 16, fireRate: 2.4 },
+                frigate: { hp: 145 * scale, speed: 30 * windMult, reward: 9, wood: 0.3, dmg: 2, r: 20, fireRate: 2.0 },
+                boss:    { hp: 420 * scale, speed: 24 * windMult, reward: 28, wood: 1, dmg: 4, r: 28, fireRate: 1.6 }
             }[kind];
 
             const stopDistFactor = kind === 'boss' ? 1.48 : (kind === 'frigate' ? 1.38 : 1.28 + Math.random() * 0.14);
@@ -717,9 +914,46 @@
             }
         }
 
+        function pickTarget(sx, sy, range, targetMode = 'nearest') {
+            let best = null, bestVal = targetMode === 'weakest' ? Infinity : (targetMode === 'strongest' ? -1 : range);
+            for (const e of enemies) {
+                const d = Math.hypot(e.x - sx, e.y - sy);
+                if (d > range) continue;
+                if (targetMode === 'weakest') {
+                    if (e.hp < bestVal) { bestVal = e.hp; best = e; }
+                } else if (targetMode === 'strongest') {
+                    if (e.hp > bestVal) { bestVal = e.hp; best = e; }
+                } else {
+                    if (d < bestVal) { bestVal = d; best = e; }
+                }
+            }
+            return best;
+        }
+
+        function cleanDeadEnemies() {
+            for (let j = enemies.length - 1; j >= 0; j--) {
+                if (enemies[j].hp <= 0) {
+                    const dead = enemies[j];
+                    sharedState.gold = (sharedState.gold || 0) + dead.reward;
+                    let txt = `+${dead.reward} PO`;
+                    if (Math.random() < dead.woodChance) {
+                        sharedState.wood = (sharedState.wood || 0) + 1;
+                        txt += ' +1🪵';
+                    }
+                    addFloatingText(dead.x, dead.y - 10, txt, '#fde047', 13);
+                    spawnParticles(dead.x, dead.y, '#fbbf24', 12, 115);
+                    spawnParticles(dead.x, dead.y, '#991b1b', 8, 90);
+                    enemies.splice(j, 1);
+                    refreshUI();
+                }
+            }
+        }
+
         function update(dt) {
             globalTime += dt;
             if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 24);
+            if (cdBarrage > 0) cdBarrage = Math.max(0, cdBarrage - dt);
+            if (cdStorm > 0) cdStorm = Math.max(0, cdStorm - dt);
 
             cloudShadows.forEach(c => {
                 c.x += c.speed * dt;
@@ -739,10 +973,12 @@
                 if (ft.life <= 0) floatingTexts.splice(i, 1);
             }
 
+            if (mode === 'playing') refreshSkillsUI();
             if (mode !== 'playing' || saveWaveActive) return;
 
             const cx = viewW / 2, cy = viewH / 2;
             const { rx, ry } = getIslandRadii();
+            const rangeMult = currentWeather === 'fog' ? 0.78 : 1.0;
 
             if (waveActive) {
                 if (spawnQueue.length > 0) {
@@ -753,6 +989,7 @@
                     }
                 } else if (enemies.length === 0) {
                     waveActive = false;
+                    currentWeather = 'clear';
                     enemyShots = [];
                     const bonusGold = 10 + bastionState.currentWave * 2;
                     sharedState.gold = (sharedState.gold || 0) + bonusGold;
@@ -760,6 +997,7 @@
                     if (bastionState.currentWave > bastionState.bestWave) {
                         bastionState.bestWave = bastionState.currentWave;
                     }
+                    checkMilestones();
                     bastionState.currentWave += 1;
                     bastionState.hp = Math.min(bastionState.maxHp, bastionState.hp + 1);
                     saveLocal();
@@ -829,6 +1067,30 @@
                 }
             }
 
+            // Tourelle centrale du Donjon (si débloquée)
+            if (bastionState.citadelTurret) {
+                citadelTurretCd = Math.max(0, citadelTurretCd - dt);
+                if (citadelTurretCd <= 0) {
+                    const target = pickTarget(cx, cy, 330 * rangeMult, 'strongest');
+                    if (target) {
+                        citadelTurretCd = 1.25;
+                        const ang = Math.atan2(target.y - cy, target.x - cx);
+                        shots.push({
+                            type: 'cannon',
+                            x: cx + Math.cos(ang) * 18,
+                            y: cy + Math.sin(ang) * 18,
+                            tx: target.x, ty: target.y,
+                            target,
+                            speed: 450,
+                            damage: 28,
+                            splash: 0,
+                            slow: 0,
+                            color: '#facc15'
+                        });
+                    }
+                }
+            }
+
             bastionState.slots.forEach(slot => {
                 if (!slot.tower) return;
                 const def = TOWER_DEFS[slot.tower.type];
@@ -836,11 +1098,7 @@
                 slot.tower.cd = Math.max(0, (slot.tower.cd || 0) - dt);
                 slot.tower.recoil = Math.max(0, (slot.tower.recoil || 0) - dt * 6);
 
-                let target = null, bestDist = def.range;
-                for (const e of enemies) {
-                    const d = Math.hypot(e.x - sx, e.y - sy);
-                    if (d <= bestDist) { bestDist = d; target = e; }
-                }
+                const target = pickTarget(sx, sy, def.range * rangeMult, slot.tower.targetMode || 'nearest');
                 if (target) {
                     slot.tower.angle = Math.atan2(target.y - sy, target.x - sx);
                     if (slot.tower.cd <= 0) {
@@ -884,22 +1142,7 @@
                         applyHit(s.target);
                         spawnParticles(s.tx, s.ty, s.type === 'frost' ? '#7dd3fc' : (s.type === 'solar' ? '#fef08a' : '#f8fafc'), 6, 65);
                     }
-                    for (let j = enemies.length - 1; j >= 0; j--) {
-                        if (enemies[j].hp <= 0) {
-                            const dead = enemies[j];
-                            sharedState.gold = (sharedState.gold || 0) + dead.reward;
-                            let txt = `+${dead.reward} PO`;
-                            if (Math.random() < dead.woodChance) {
-                                sharedState.wood = (sharedState.wood || 0) + 1;
-                                txt += ' +1🪵';
-                            }
-                            addFloatingText(dead.x, dead.y - 10, txt, '#fde047', 13);
-                            spawnParticles(dead.x, dead.y, '#fbbf24', 12, 115);
-                            spawnParticles(dead.x, dead.y, '#991b1b', 8, 90);
-                            enemies.splice(j, 1);
-                            refreshUI();
-                        }
-                    }
+                    cleanDeadEnemies();
                     shots.splice(i, 1);
                 } else {
                     s.x += (dx / dist) * s.speed * dt;
@@ -909,7 +1152,7 @@
         }
 
         /* =========================================================
-           3. RENDU GRAPHIQUE
+           3. RENDU GRAPHIQUE ÉVOLUTIF
            ========================================================= */
         function traceIslandPath(cx, cy, rx, ry, scale = 1) {
             ctx.beginPath();
@@ -984,6 +1227,30 @@
         function drawIslandAndCitadel() {
             const cx = viewW / 2, cy = viewH / 2;
             const { rx, ry } = getIslandRadii();
+            const lvl = bastionState.citadelLevel || 1;
+
+            // Ponton en bois qui apparaît dès le niveau 2 ou Vague 5
+            if (lvl >= 2 || bastionState.bestWave >= 5) {
+                ctx.save();
+                ctx.fillStyle = '#78350f';
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 2;
+                ctx.fillRect(cx - 10, cy + ry * 0.85, 20, ry * 0.36);
+                ctx.strokeRect(cx - 10, cy + ry * 0.85, 20, ry * 0.36);
+                ctx.restore();
+            }
+
+            // Rochers autour de la plage dès Vague 5
+            if (bastionState.bestWave >= 5 || lvl >= 2) {
+                rockDecor.forEach(r => {
+                    const rxp = cx + Math.cos(r.a) * rx * r.d;
+                    const ryp = cy + Math.sin(r.a) * ry * r.d;
+                    ctx.fillStyle = '#64748b';
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.ellipse(rxp, ryp, r.s * 1.2, r.s * 0.9, r.a, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                });
+            }
 
             traceIslandPath(cx, cy, rx, ry, 1.18);
             ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
@@ -1029,34 +1296,45 @@
                 drawPalm(cx + Math.cos(p.a) * rx * p.d, cy + Math.sin(p.a) * ry * p.d, p.s, p.p);
             });
 
+            // Citadelle centrale (évolutive : Bois -> Pierre -> Forteresse Dorée)
+            const isSel = selectedSlotId === 'citadel';
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-            ctx.beginPath(); ctx.ellipse(4, 7, 36, 36, 0, 0, Math.PI * 2); ctx.fill();
 
-            ctx.fillStyle = '#cbd5e1';
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 3;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.beginPath(); ctx.ellipse(4, 7, 36 + lvl * 2, 36 + lvl * 2, 0, 0, Math.PI * 2); ctx.fill();
+
+            const wallColor = lvl === 1 ? '#b45309' : (lvl === 2 ? '#cbd5e1' : '#fef08a');
+            const wallBorder = isSel ? '#fde047' : (lvl === 1 ? '#451a03' : (lvl === 2 ? '#334155' : '#b45309'));
+            const turretColor = lvl === 1 ? '#92400e' : (lvl === 2 ? '#94a3b8' : '#f59e0b');
+            const roofColor = lvl === 1 ? '#78350f' : (lvl === 2 ? '#b45309' : '#d97706');
+
+            ctx.fillStyle = wallColor;
+            ctx.strokeStyle = wallBorder;
+            ctx.lineWidth = isSel ? 4 : 3;
+            const half = 22 + lvl * 2;
             ctx.beginPath();
-            ctx.roundRect(-24, -24, 48, 48, 8);
+            ctx.roundRect(-half, -half, half * 2, half * 2, 8);
             ctx.fill(); ctx.stroke();
 
-            [[-22, -22], [22, -22], [-22, 22], [22, 22]].forEach(([tx, ty]) => {
-                ctx.fillStyle = '#94a3b8';
-                ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#b45309';
+            const off = half - 2;
+            [[-off, -off], [off, -off], [-off, off], [off, off]].forEach(([tx, ty]) => {
+                ctx.fillStyle = turretColor;
+                ctx.beginPath(); ctx.arc(tx, ty, 8 + lvl, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = roofColor;
                 ctx.beginPath(); ctx.arc(tx, ty, 4.5, 0, Math.PI * 2); ctx.fill();
             });
 
-            ctx.fillStyle = '#f8fafc';
+            ctx.fillStyle = lvl === 3 ? '#fffbeb' : '#f8fafc';
             ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#d97706';
+            ctx.fillStyle = bastionState.citadelTurret ? '#1e293b' : '#d97706';
             ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
 
-            ctx.fillStyle = '#dc2626';
+            // Bannière de palier
+            ctx.fillStyle = getBannerColor();
             ctx.beginPath();
             ctx.moveTo(0, -10);
-            ctx.lineTo(14 + Math.sin(globalTime * 7) * 2.5, -5);
+            ctx.lineTo(15 + Math.sin(globalTime * 7) * 2.5, -5);
             ctx.lineTo(0, 0);
             ctx.closePath();
             ctx.fill();
@@ -1071,10 +1349,11 @@
 
             if (isSel && slot.tower) {
                 const def = TOWER_DEFS[slot.tower.type];
+                const range = def.range * (currentWeather === 'fog' ? 0.78 : 1.0);
                 ctx.fillStyle = 'rgba(254, 240, 138, 0.08)';
                 ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
                 ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(0, 0, def.range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }
 
             if (!slot.unlocked) {
@@ -1269,6 +1548,12 @@
             });
             ctx.globalAlpha = 1;
 
+            // Voile léger en cas de brouillard
+            if (mode === 'playing' && waveActive && currentWeather === 'fog') {
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+                ctx.fillRect(0, 0, viewW, viewH);
+            }
+
             ctx.restore();
         }
 
@@ -1280,11 +1565,17 @@
             requestAnimationFrame(loop);
         }
 
+        // Interaction clic/tactile : citadelle ou emplacement de tour
         canvas.addEventListener('pointerdown', (e) => {
             if (mode !== 'playing' || saveWaveActive) return;
             const rect = canvas.getBoundingClientRect();
             const px = e.clientX - rect.left;
             const py = e.clientY - rect.top;
+            const cx = viewW / 2, cy = viewH / 2;
+            if (Math.hypot(px - cx, py - cy) < 38) {
+                openCitadelPanel();
+                return;
+            }
             const hit = bastionState.slots.find(s => Math.hypot(px - s.nx * viewW, py - s.ny * viewH) < 30);
             if (hit) openBuildPanel(hit);
             else {
@@ -1293,12 +1584,39 @@
             }
         });
 
+        // Compétences actives
+        document.getElementById('btnSkillBarrage').addEventListener('click', () => {
+            if (!waveActive || cdBarrage > 0 || enemies.length === 0) return;
+            cdBarrage = 22;
+            screenShake = 12;
+            enemies.forEach(e => {
+                e.hp -= 45 + (bastionState.citadelLevel || 1) * 15;
+                spawnParticles(e.x, e.y, '#fb923c', 10, 120);
+            });
+            cleanDeadEnemies();
+            showToast("🔥 Salve d'artillerie !");
+            refreshSkillsUI();
+        });
+
+        document.getElementById('btnSkillStorm').addEventListener('click', () => {
+            if (!waveActive || cdStorm > 0 || enemies.length === 0) return;
+            cdStorm = 26;
+            enemies.forEach(e => {
+                e.slowTimer = 5.0;
+                spawnParticles(e.x, e.y, '#7dd3fc', 8, 90);
+            });
+            showToast('❄️ Tempête de glace ! Flotte ralentie 5s.');
+            refreshSkillsUI();
+        });
+
         document.getElementById('btnPlay').addEventListener('click', () => {
             if (!accessGranted) { verifyPortalAccess(); return; }
             mode = 'playing';
             document.getElementById('hubScreen').classList.add('hidden');
             document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('skillsBar').classList.remove('hidden');
             refreshUI();
+            refreshSkillsUI();
         });
         document.getElementById('btnStartWave').addEventListener('click', startWave);
         document.getElementById('btnCloseBuild').addEventListener('click', () => {
@@ -1330,6 +1648,7 @@
         function resetAfterDefeat() {
             saveWaveActive = false;
             waveActive = false;
+            currentWeather = 'clear';
             enemies = [];
             spawnQueue = [];
             shots = [];
@@ -1339,6 +1658,7 @@
             saveLocal();
             syncToSupabase();
             refreshUI();
+            refreshSkillsUI();
             showToast('Bastion submergé ! Ton île et ton or sont conservés.');
         }
 
@@ -1420,4 +1740,3 @@
     </script>
 </body>
 </html>
-
